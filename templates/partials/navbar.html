@@ -1,0 +1,24 @@
+<nav class="navbar">
+    <a class="brand" href="{% url 'home' %}">学习互助系统</a>
+    {% if user.is_authenticated %}
+        <div class="nav-links">
+            <a href="{% url 'study_groups:list' %}">学习小组</a>
+            <a href="{% url 'questions:list' %}">问题广场</a>
+            {% if user.profile.role == 'teacher' %}
+                <a href="{% url 'dashboard:teacher' %}">教师看板</a>
+            {% endif %}
+        </div>
+        <div class="nav-user">
+            <span>{{ user.profile.display_name|default:user.username }}</span>
+            <form method="post" action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+                <button type="submit">退出</button>
+            </form>
+        </div>
+    {% else %}
+        <div class="nav-links">
+            <a href="{% url 'accounts:login' %}">登录</a>
+            <a href="{% url 'accounts:register' %}">注册</a>
+        </div>
+    {% endif %}
+</nav>

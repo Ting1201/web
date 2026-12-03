@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}{{ question.title }} | 学习互助系统{% endblock %}
+
+{% block content %}
+    <article class="hero">
+        <span class="badge">{{ question.get_status_display }}</span>
+        <h1>{{ question.title }}</h1>
+        <p>{{ question.content|linebreaksbr }}</p>
+        <small>{{ question.group.name }} · {{ question.author.profile.display_name|default:question.author.username }}</small>
+    </article>
+
+    <div class="actions">
+        {% if question.author == user %}
+            <a class="button" href="{% url 'questions:edit' question.pk %}">编辑</a>
+            <a class="button danger" href="{% url 'questions:delete' question.pk %}">删除</a>
+        {% endif %}
+        <a class="button" href="{% url 'answers:create' question.pk %}">提交回答</a>
+    </div>
+
+    <h2>回答（{{ answers|length }}）</h2>
+    {% for answer in answers %}
+        <article class="card answer {% if answer.is_accepted %}accepted{% endif %}">
+            {% if answer.is_accepted %}<span class="badge success">最佳答案</span>{% endif %}
+            <p>{{ answer.content|linebreaksbr }}</p>
+            <small>{{ answer.author.profile.display_name|default:answer.author.username }} · 点赞 {{ answer.like_count }}</small>
+            <div class="actions">
+                <form method="post" action="{% url 'answers:like' answer.pk %}">
+                    {% csrf_token %}
+                    <button type="submit">点赞 / 取消</button>
+                </form>
+                {% if question.author == user and question.status == 'pending' %}
+                    <form method="post" action="{% url 'questions:accept_answer' question.pk answer.pk %}">
+                        {% csrf_token %}
+                        <button type="submit">采纳为最佳答案</button>
+                    </form>
+                {% endif %}
+            </div>
+        </article>
+    {% empty %}
+        <p>还没有回答，欢迎提交第一个回答。</p>
+    {% endfor %}
+{% endblock %}

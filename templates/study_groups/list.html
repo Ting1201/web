@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}学习小组 | 学习互助系统{% endblock %}
+
+{% block content %}
+    <div class="page-heading">
+        <h1>学习小组</h1>
+        <a class="button" href="{% url 'study_groups:create' %}">创建小组</a>
+    </div>
+    {% for group in groups %}
+        <article class="card">
+            <h2><a href="{% url 'study_groups:detail' group.pk %}">{{ group.name }}</a></h2>
+            <p>{{ group.description|default:"暂无简介" }}</p>
+            <small>组长：{{ group.owner.profile.display_name|default:group.owner.username }}</small>
+        </article>
+    {% empty %}
+        <p>暂无学习小组，先创建一个吧。</p>
+    {% endfor %}
+{% endblock %}

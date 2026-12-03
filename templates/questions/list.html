@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}问题广场 | 学习互助系统{% endblock %}
+
+{% block content %}
+    <div class="page-heading">
+        <h1>问题广场</h1>
+        <a class="button" href="{% url 'questions:create' %}">发布问题</a>
+    </div>
+    <form class="search-form" method="get" action="{% url 'questions:list' %}">
+        {{ form.as_p }}
+        <button type="submit">筛选</button>
+    </form>
+    {% for question in questions %}
+        <article class="card">
+            <span class="badge">{{ question.get_status_display }}</span>
+            <h2><a href="{% url 'questions:detail' question.pk %}">{{ question.title }}</a></h2>
+            <p>{{ question.content|truncatechars:100 }}</p>
+            <small>{{ question.group.name }} · {{ question.author.profile.display_name|default:question.author.username }}</small>
+        </article>
+    {% empty %}
+        <p>没有符合条件的问题。</p>
+    {% endfor %}
+{% endblock %}

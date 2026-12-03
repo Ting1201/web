@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}提交回答 | 学习互助系统{% endblock %}
+
+{% block content %}
+    <section class="form-panel">
+        <h1>回答：{{ question.title }}</h1>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">提交回答</button>
+        </form>
+    </section>
+{% endblock %}

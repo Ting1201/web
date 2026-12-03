@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}删除回答 | 学习互助系统{% endblock %}
+
+{% block content %}
+    <section class="form-panel">
+        <h1>确认删除回答</h1>
+        <p>{{ answer.content|truncatechars:150 }}</p>
+        <form method="post">
+            {% csrf_token %}
+            <button class="danger" type="submit">确认删除</button>
+            <a href="{% url 'questions:detail' answer.question_id %}">取消</a>
+        </form>
+    </section>
+{% endblock %}

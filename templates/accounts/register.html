@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}注册 | 学习互助系统{% endblock %}
+
+{% block content %}
+    <section class="form-panel">
+        <h1>学生注册</h1>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">注册</button>
+        </form>
+        <p>已有账号？<a href="{% url 'accounts:login' %}">返回登录</a></p>
+    </section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}首页 | 学习互助系统{% endblock %}
+
+{% block content %}
+    <section class="hero">
+        <h1>学习社群与协作互助系统</h1>
+        <p>在学习小组中提出问题、协作解答，并帮助教师发现共性难点。</p>
+    </section>
+
+    {# TODO: 展示用户加入的小组、最近问题、未解决数量。 #}
+    <section class="grid">
+        <article class="card">
+            <h2>我的学习小组</h2>
+            <p>这里将展示当前用户加入的小组。</p>
+        </article>
+        <article class="card">
+            <h2>最近问题</h2>
+            <p>这里将展示当前用户可见的最新问题。</p>
+        </article>
+        <article class="card">
+            <h2>待解决问题</h2>
+            <p>这里将展示当前用户相关问题统计。</p>
+        </article>
+    </section>
+{% endblock %}

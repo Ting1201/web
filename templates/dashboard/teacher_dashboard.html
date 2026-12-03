@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}教师数据看板 | 学习互助系统{% endblock %}
+
+{% block content %}
+    <h1>教师数据看板</h1>
+    <section class="card">
+        <h2>未解决问题</h2>
+        <p class="stat">{{ unresolved_count }}</p>
+    </section>
+    <h2>回答数 Top 5 高频困难问题</h2>
+    <table class="table">
+        <thead>
+            <tr><th>问题</th><th>小组</th><th>回答数</th></tr>
+        </thead>
+        <tbody>
+            {% for question in top_five %}
+                <tr>
+                    <td><a href="{% url 'questions:detail' question.pk %}">{{ question.title }}</a></td>
+                    <td>{{ question.group.name }}</td>
+                    <td>{{ question.answer_count }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="3">暂无未解决问题。</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {# TODO: 增加班级筛选、知识点统计图、CSV 导出。 #}
+{% endblock %}
