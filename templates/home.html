@@ -1,26 +1,90 @@
 {% extends "base.html" %}
 
-{% block title %}首页 | 学习互助系统{% endblock %}
+{% block title %}工作台首页 | 学习互助系统{% endblock %}
 
 {% block content %}
-    <section class="hero">
-        <h1>学习社群与协作互助系统</h1>
-        <p>在学习小组中提出问题、协作解答，并帮助教师发现共性难点。</p>
+<div class="page-heading">
+    <div>
+        <h1>下午好，{{ user.profile.display_name|default:user.username }}</h1>
+        <p>今天有 {{ pending_question_count }} 个新问题等待你的解答</p>
+    </div>
+    <div class="actions">
+        <a class="button" href="{% url 'questions:create' %}">＋ 发布问题</a>
+        <a class="button secondary" href="{% url 'study_groups:create' %}">＋ 创建小组</a>
+    </div>
+</div>
+
+<section class="grid">
+    <article class="stat-card">
+        <div class="stat-label">我的学习小组</div>
+        <div class="stat-value">{{ group_count }}</div>
+        <div class="stat-note">已加入的小组</div>
+    </article>
+    <article class="stat-card">
+        <div class="stat-label">我提的问题</div>
+        <div class="stat-value">{{ my_question_count }}</div>
+        <div class="stat-note">其中已解决 {{ my_resolved_count }} 个</div>
+    </article>
+    <article class="stat-card">
+        <div class="stat-label">收到的回答</div>
+        <div class="stat-value">{{ received_answer_count }}</div>
+        <div class="stat-note">本周新增互助记录</div>
+    </article>
+    <article class="stat-card">
+        <div class="stat-label">待解决问题</div>
+        <div class="stat-value">{{ pending_question_count }}</div>
+        <div class="stat-note">需要你关注</div>
+    </article>
+</section>
+
+<div class="dashboard-grid">
+    <section class="panel">
+        <div class="panel-head">
+            <span class="panel-title">最近问题</span>
+            <a class="muted-link" href="{% url 'questions:list' %}">查看全部</a>
+        </div>
+        {% for question in recent_questions %}
+            <a class="list-row" href="{% url 'questions:detail' question.pk %}">
+                <span class="badge {% if question.status == 'resolved' %}success{% endif %}">{{ question.get_status_display }}</span>
+                <div class="list-main">
+                    <div class="list-title">{{ question.title }}</div>
+                    <div class="list-meta">{{ question.group.name }} · {{ question.answer_count|default:0 }} 个回答 · {{ question.updated_at|timesince }}前</div>
+                </div>
+            </a>
+        {% empty %}
+            <p class="list-meta">暂无最近问题。</p>
+        {% endfor %}
     </section>
 
-    {# TODO: 展示用户加入的小组、最近问题、未解决数量。 #}
-    <section class="grid">
-        <article class="card">
-            <h2>我的学习小组</h2>
-            <p>这里将展示当前用户加入的小组。</p>
-        </article>
-        <article class="card">
-            <h2>最近问题</h2>
-            <p>这里将展示当前用户可见的最新问题。</p>
-        </article>
-        <article class="card">
-            <h2>待解决问题</h2>
-            <p>这里将展示当前用户相关问题统计。</p>
-        </article>
+    <section class="panel">
+        <div class="panel-head">
+            <span class="panel-title">我的学习小组</span>
+            <a class="muted-link" href="{% url 'study_groups:list' %}">管理</a>
+        </div>
+        {% for group in my_groups %}
+            <a class="list-row" href="{% url 'study_groups:detail' group.pk %}">
+                <span class="icon-block">{{ group.abbreviation }}</span>
+                <div class="list-main">
+                    <div class="list-title">{{ group.name }}</div>
+                    <div class="list-meta">{{ group.member_count }} 位成员 · {{ group.pending_count }} 个待解决问题</div>
+                </div>
+            </a>
+        {% empty %}
+            <p class="list-meta">你还没有加入学习小组。</p>
+        {% endfor %}
     </section>
+</div>
+
+<div class="dashboard-grid">
+    <section class="panel">
+        <div class="panel-head"><span class="panel-title">本周学习进度</span><span class="list-meta">统计近 7 天</span></div>
+        <div class="stat-value">{{ my_resolved_count }}</div>
+        <p class="list-meta">已解决的问题</p>
+    </section>
+
+    <section class="panel">
+        <div class="panel-head"><span class="panel-title">本周活跃同学</span><span class="list-meta">互助排行</span></div>
+        <p class="list-meta">活跃数据将在小组成员产生回答后显示。</p>
+    </section>
+</div>
 {% endblock %}

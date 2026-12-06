@@ -15,7 +15,9 @@
             <a class="button" href="{% url 'questions:edit' question.pk %}">编辑</a>
             <a class="button danger" href="{% url 'questions:delete' question.pk %}">删除</a>
         {% endif %}
-        <a class="button" href="{% url 'answers:create' question.pk %}">提交回答</a>
+        {% if can_answer %}
+            <a class="button" href="{% url 'answers:create' question.pk %}">提交回答</a>
+        {% endif %}
     </div>
 
     <h2>回答（{{ answers|length }}）</h2>
@@ -29,7 +31,7 @@
                     {% csrf_token %}
                     <button type="submit">点赞 / 取消</button>
                 </form>
-                {% if question.author == user and question.status == 'pending' %}
+                {% if can_accept %}
                     <form method="post" action="{% url 'questions:accept_answer' question.pk answer.pk %}">
                         {% csrf_token %}
                         <button type="submit">采纳为最佳答案</button>

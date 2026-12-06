@@ -1,17 +1,40 @@
 """项目级公共视图。"""
 
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count, Q
 from django.shortcuts import render
+
+from answers.models import Answer
+from questions.models import Question
+from study_groups.models import StudyGroup
 
 
 @login_required
 def home(request):
-    """项目首页。
+    """工作台首页：展示个人数据与最近动态。"""
+    user = request.user
+    user_group_ids = user.group_memberships.values_list("group_id", flat=True)
 
-    TODO:
-    1. 查询当前用户加入的学习小组。
-    2. 查询用户可以看到的最近问题。
-    3. 统计本人待解决的问题数量。
-    4. 教师登录后显示教师数据看板入口。
-    """
-    return render(request, "home.html")
+    my_groups = StudyGroup.objects.filter(id__in=user_group_ids).annotate(
+        member_count=Count("memberships", distinct=True),
+        pending_count=Count(
+            "questions", filter=Q(questions__status=Question.Status.PENDING), distinct=True
+        ),
+    )[:3]
+
+    recent_questions = Question.objects.filter(group_id__in=user_group_ids).select_related(
+        "group", "author"
+    ).order_by("-updated_at")[:3]
+
+    context = {
+        "my_groups": my_groups,
+        "recent_questions": recent_questions,
+        "group_count": my_groups.count(),
+        "my_question_count": Question.objects.filter(author=user).count(),
+        "my_resolved_count": Question.objects.filter(author=user, status=Question.Status.RESOLVED).count(),
+        "received_answer_count": Answer.objects.filter(question__author=user).count(),
+        "pending_question_count": Question.objects.filter(
+            group_id__in=user_group_ids, status=Question.Status.PENDING
+        ).count(),
+    }
+    return render(request, "home.html", context)

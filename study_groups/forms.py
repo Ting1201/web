@@ -8,10 +8,15 @@ class StudyGroupForm(forms.ModelForm):
 
     class Meta:
         model = StudyGroup
-        fields = ("name", "description")
+        fields = ("name", "description", "course_tags", "join_method")
         widgets = {
             "description": forms.Textarea(attrs={"rows": 5}),
         }
+
+    def clean_course_tags(self):
+        tags = self.cleaned_data.get("course_tags", "")
+        cleaned = [tag.strip() for tag in tags.split(",") if tag.strip()]
+        return ",".join(cleaned)
 
     def clean_name(self):
         # TODO: 增加敏感词、空白字符和重名校验提示。
