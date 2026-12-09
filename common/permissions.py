@@ -8,8 +8,18 @@ def is_teacher(user):
     """判断当前用户是否为教师。"""
     if not getattr(user, "is_authenticated", False):
         return False
+    if getattr(user, "is_superuser", False):
+        return True
     profile = getattr(user, "profile", None)
     return bool(profile and profile.role == "teacher")
+
+
+def is_question_author(user, question):
+    """判断用户是否为问题发布者。"""
+    return bool(
+        getattr(user, "is_authenticated", False)
+        and question.author_id == user.id
+    )
 
 
 def teacher_required(view_func):
@@ -40,6 +50,6 @@ def can_view_question(user, question):
 def can_accept_answer(user, question):
     """只有提问者在问题待解决时可以采纳答案。"""
     return (
-        question.author_id == user.id
+        is_question_author(user, question)
         and question.status == question.Status.PENDING
     )

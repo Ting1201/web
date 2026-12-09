@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block body_class %}auth-page{% endblock %}
+
+{% block body %}
+<div class="auth-shell">
+    <aside class="auth-brand">
+        <div class="auth-brand-top">
+            <div class="brand-mark">L</div>
+            <div>
+                <div class="brand-name">学习互助系统</div>
+                <div class="brand-sub">校园协作版</div>
+            </div>
+        </div>
+        <div class="auth-brand-copy">
+            <div class="brand-en">PEER LEARNING COMMUNITY</div>
+            <h1>一个人学得慢<br>一群人才走得远</h1>
+            <p>在学习小组里提出问题、协作解答，让每一次卡住的瞬间都变成进步的起点。</p>
+        </div>
+        <div class="auth-copyright">2026 学习互助系统 · 校园学习协作平台</div>
+    </aside>
+    <main class="auth-main">
+        <div class="auth-card">
+            {% include "partials/messages.html" %}
+            {% block auth_content %}{% endblock %}
+        </div>
+    </main>
+</div>
+{% endblock %}

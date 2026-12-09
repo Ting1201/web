@@ -2,6 +2,7 @@ from django.shortcuts import render
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect
 from django.views.decorators.http import require_POST
 
@@ -11,9 +12,29 @@ from .models import GroupMember, StudyGroup
 
 @login_required
 def group_list(request):
-    """小组列表。TODO: 增加关键字搜索和分页。"""
-    groups = StudyGroup.objects.select_related("owner").all()
-    return render(request, "study_groups/list.html", {"groups": groups})
+    """小组列表，支持关键字搜索与加入/创建状态筛选。"""
+    query = request.GET.get("q", "").strip()
+    filter_type = request.GET.get("filter", "all")
+    groups = StudyGroup.objects.select_related("owner").annotate(
+        member_count=Count("memberships", distinct=True),
+        pending_count=Count(
+            "questions", filter=Q(questions__status="pending"), distinct=True
+        ),
+    )
+    if query:
+        groups = groups.filter(Q(name__icontains=query) | Q(description__icontains=query) | Q(course_tags__icontains=query))
+    if filter_type == "joined":
+        groups = groups.filter(memberships__user=request.user)
+    elif filter_type == "created":
+        groups = groups.filter(owner=request.user)
+    context = {
+        "groups": groups,
+        "query": query,
+        "filter_type": filter_type,
+        "total_count": StudyGroup.objects.count(),
+        "joined_count": StudyGroup.objects.filter(memberships__user=request.user).distinct().count(),
+    }
+    return render(request, "study_groups/list.html", context)
 
 
 @login_required

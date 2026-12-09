@@ -1,24 +1,30 @@
-<nav class="navbar">
-    <a class="brand" href="{% url 'home' %}">学习互助系统</a>
-    {% if user.is_authenticated %}
-        <div class="nav-links">
-            <a href="{% url 'study_groups:list' %}">学习小组</a>
-            <a href="{% url 'questions:list' %}">问题广场</a>
+<header class="topbar">
+    <div class="topbar-left">
+        <a class="brand" href="{% url 'home' %}">
+            <span class="brand-mark small">L</span>
+            <span>学习互助系统</span>
+        </a>
+        <nav class="main-nav">
+            <a class="{% if request.path|slice:':8' == '/groups/' %}active{% endif %}" href="{% url 'study_groups:list' %}">学习小组</a>
+            <a class="{% if request.path|slice:':10' == '/questions/' %}active{% endif %}" href="{% url 'questions:list' %}">问题广场</a>
             {% if user.profile.role == 'teacher' %}
                 <a href="{% url 'dashboard:teacher' %}">教师看板</a>
             {% endif %}
-        </div>
-        <div class="nav-user">
-            <span>{{ user.profile.display_name|default:user.username }}</span>
-            <form method="post" action="{% url 'accounts:logout' %}">
-                {% csrf_token %}
-                <button type="submit">退出</button>
-            </form>
-        </div>
-    {% else %}
-        <div class="nav-links">
-            <a href="{% url 'accounts:login' %}">登录</a>
-            <a href="{% url 'accounts:register' %}">注册</a>
-        </div>
-    {% endif %}
-</nav>
+        </nav>
+    </div>
+
+    <form class="global-search" method="get" action="{% url 'questions:list' %}">
+        <input type="search" name="keyword" placeholder="搜索小组或问题" value="{{ request.GET.keyword }}">
+        <button type="submit">搜索</button>
+    </form>
+
+    <div class="topbar-right">
+        <span class="notice" title="通知">🔔</span>
+        <span class="avatar">{{ user.profile.display_name|default:user.username|slice:":1" }}</span>
+        <span class="user-name">{{ user.profile.display_name|default:user.username }}</span>
+        <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button class="text-button" type="submit">退出</button>
+        </form>
+    </div>
+</header>

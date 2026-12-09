@@ -134,6 +134,9 @@ LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "accounts:login"
 
+# 本地开发模式下密码重置验证码的有效期。
+PASSWORD_RESET_CODE_TTL_SECONDS = 300
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 

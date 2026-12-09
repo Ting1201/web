@@ -17,6 +17,7 @@ class CoreWorkflowSmokeTest(TestCase):
             {
                 "username": "student1",
                 "display_name": "学生一",
+                "phone": "13800138000",
                 "password1": "StrongPass123",
                 "password2": "StrongPass123",
             },

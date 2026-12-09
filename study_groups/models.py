@@ -5,8 +5,17 @@ from django.conf import settings
 class StudyGroup(models.Model):
     """学习小组。TODO: 可增加分类、公告和加入审核状态。"""
 
+    class JoinMethod(models.TextChoices):
+        FREE = "free", "所有同学可自由加入"
+        APPROVAL = "approval", "需要组长审核"
+        INVITE = "invite", "仅邀请加入"
+
     name = models.CharField("小组名称", max_length=100, unique=True)
     description = models.TextField("小组简介", blank=True)
+    course_tags = models.CharField("课程标签", max_length=200, blank=True)
+    join_method = models.CharField(
+        "加入方式", max_length=20, choices=JoinMethod.choices, default=JoinMethod.FREE
+    )
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -19,6 +28,14 @@ class StudyGroup(models.Model):
 
     def __str__(self):
         return self.name
+
+    @property
+    def abbreviation(self):
+        return (self.name[:2] or "组").upper()
+
+    @property
+    def tags_list(self):
+        return [tag.strip() for tag in self.course_tags.split(",") if tag.strip()]
 
 
 class GroupMember(models.Model):

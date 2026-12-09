@@ -4,7 +4,15 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Count, Q
+
+from common.permissions import (
+    can_accept_answer,
+    can_view_question,
+    is_group_member,
+    is_question_author,
+    is_teacher,
+)
 from django.shortcuts import get_object_or_404, redirect
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -18,7 +26,13 @@ from .models import Question
 def question_list(request):
     """问题列表与检索。TODO: 根据组员身份限制可见范围。"""
     form = QuestionSearchForm(request.GET or None)
-    questions = Question.objects.select_related("group", "author").all()
+    visible_questions = Question.objects.all()
+    if not is_teacher(request.user):
+        group_ids = request.user.group_memberships.values_list("group_id", flat=True)
+        visible_questions = visible_questions.filter(group_id__in=group_ids)
+    questions = visible_questions.select_related("group", "author").annotate(
+        answer_count=Count("answers", distinct=True)
+    ).order_by("-updated_at")
     if form.is_valid():
         keyword = form.cleaned_data.get("keyword")
         knowledge_point = form.cleaned_data.get("knowledge_point")
@@ -29,14 +43,38 @@ def question_list(request):
             questions = questions.filter(knowledge_point__icontains=knowledge_point)
         if status:
             questions = questions.filter(status=status)
-    return render(request, "questions/list.html", {"questions": questions, "form": form})
+    context = {
+        "questions": questions,
+        "form": form,
+        "total_count": visible_questions.count(),
+        "pending_count": visible_questions.filter(status=Question.Status.PENDING).count(),
+    }
+
+    context["knowledge_points"] = (
+        visible_questions.exclude(knowledge_point="")
+        .values_list("knowledge_point", flat=True)
+        .distinct()
+    )
+    return render(request, "questions/list.html", context)
 
 
 @login_required
 def question_detail(request, pk):
     question = get_object_or_404(Question.objects.select_related("group", "author"), pk=pk)
+    if not can_view_question(request.user, question):
+        raise PermissionDenied
     answers = question.answers.select_related("author").order_by("-is_accepted", "-like_count", "created_at")
-    return render(request, "questions/detail.html", {"question": question, "answers": answers})
+    return render(
+        request,
+        "questions/detail.html",
+        {
+            "question": question,
+            "answers": answers,
+            "can_answer": is_group_member(request.user, question.group)
+            and question.status == Question.Status.PENDING,
+            "can_accept": can_accept_answer(request.user, question),
+        },
+    )
 
 
 @login_required
@@ -45,6 +83,8 @@ def question_create(request):
     form = QuestionForm(request.POST or None, user=request.user)
     if request.method == "POST" and form.is_valid():
         question = form.save(commit=False)
+        if not is_group_member(request.user, question.group):
+            raise PermissionDenied
         question.author = request.user
         question.save()
         messages.success(request, "问题发布成功。")
@@ -90,9 +130,9 @@ def accept_answer(request, pk, answer_pk):
     """
     with transaction.atomic():
         question = get_object_or_404(Question.objects.select_for_update(), pk=pk)
-        if question.author_id != request.user.id:
+        if not is_question_author(request.user, question):
             raise PermissionDenied
-        if question.status != Question.Status.PENDING:
+        if not can_accept_answer(request.user, question):
             messages.error(request, "该问题已经解决，不能重复采纳。")
             return redirect("questions:detail", pk=pk)
         answer = get_object_or_404(Answer, pk=answer_pk, question=question)

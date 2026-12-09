@@ -3,17 +3,47 @@
 {% block title %}学习小组 | 学习互助系统{% endblock %}
 
 {% block content %}
-    <div class="page-heading">
+<div class="page-heading">
+    <div>
         <h1>学习小组</h1>
-        <a class="button" href="{% url 'study_groups:create' %}">创建小组</a>
+        <p>共 {{ total_count }} 个小组 · 你参与其中 {{ joined_count }} 个</p>
     </div>
+    <a class="button" href="{% url 'study_groups:create' %}">创建小组</a>
+</div>
+
+<form class="search-form" method="get" action="{% url 'study_groups:list' %}">
+    <div class="field">
+        <input type="search" name="q" value="{{ query }}" placeholder="搜索小组名称或课程">
+    </div>
+    <div class="tabs" style="margin-bottom:0;">
+        <a class="{% if filter_type == 'all' %}active{% endif %}" href="?filter=all&q={{ query }}">全部小组</a>
+        <a class="{% if filter_type == 'joined' %}active{% endif %}" href="?filter=joined&q={{ query }}">我加入的</a>
+        <a class="{% if filter_type == 'created' %}active{% endif %}" href="?filter=created&q={{ query }}">我创建的</a>
+    </div>
+</form>
+
+<div class="group-grid">
     {% for group in groups %}
-        <article class="card">
-            <h2><a href="{% url 'study_groups:detail' group.pk %}">{{ group.name }}</a></h2>
+        <article class="group-card">
+            <div class="group-card-head">
+                <span class="icon-block">{{ group.abbreviation }}</span>
+                <div>
+                    <div class="list-title">{{ group.name }}</div>
+                    <div class="list-meta">{{ group.member_count }} 位成员 · 组长 {{ group.owner.profile.display_name|default:group.owner.username }}</div>
+                </div>
+            </div>
             <p>{{ group.description|default:"暂无简介" }}</p>
-            <small>组长：{{ group.owner.profile.display_name|default:group.owner.username }}</small>
+            <div class="tag-row">
+                {% for tag in group.tags_list %}
+                    <span class="tag">{{ tag }}</span>
+                {% endfor %}
+            </div>
+            <div style="margin-top:16px;">
+                <a class="button" href="{% url 'study_groups:detail' group.pk %}">进入小组</a>
+            </div>
         </article>
     {% empty %}
-        <p>暂无学习小组，先创建一个吧。</p>
+        <p class="list-meta">没有符合条件的小组。</p>
     {% endfor %}
+</div>
 {% endblock %}

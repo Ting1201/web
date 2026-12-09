@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}无权访问 | 学习互助系统{% endblock %}
+
+{% block content %}
+<section class="form-panel" style="max-width:680px;margin:80px auto;text-align:center;">
+    <h1>无权访问</h1>
+    <p class="list-meta">你没有执行该操作的权限，或已经不属于对应学习小组。</p>
+    <a class="button" href="{% url 'home' %}">返回工作台</a>
+</section>
+{% endblock %}

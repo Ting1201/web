@@ -6,13 +6,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}学习社群与协作互助系统{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
 </head>
-<body>
-    {% include "partials/navbar.html" %}
-    {% include "partials/messages.html" %}
-    <main class="page">
-        {% block content %}{% endblock %}
-    </main>
+<body class="{% block body_class %}app-page{% endblock %}">
+    {% block body %}
+        {% include "partials/navbar.html" %}
+        {% include "partials/messages.html" %}
+        <main class="page">
+            {% block content %}{% endblock %}
+        </main>
+    {% endblock %}
     <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
 </body>
 </html>

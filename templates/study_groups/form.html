@@ -1,14 +1,56 @@
 {% extends "base.html" %}
 
-{% block title %}{{ title }} | 学习互助系统{% endblock %}
+{% block title %}创建学习小组 | 学习互助系统{% endblock %}
 
 {% block content %}
-    <section class="form-panel">
-        <h1>{{ title }}</h1>
+<div class="page-heading">
+    <div>
+        <h1>创建学习小组</h1>
+        <p>为你的课程建立一个小圈子，邀请同学一起答疑与共享笔记</p>
+    </div>
+</div>
+
+<div class="form-layout">
+    <section class="form-card">
         <form method="post">
             {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit">保存</button>
+            {{ form.non_field_errors }}
+            <div class="field">
+                <label for="{{ form.name.id_for_label }}">小组名称</label>
+                <input id="{{ form.name.id_for_label }}" name="{{ form.name.html_name }}" value="{{ form.name.value|default_if_none:'' }}" placeholder="例如：数据结构期中互助组">
+                {{ form.name.errors }}
+            </div>
+            <div class="field">
+                <label for="{{ form.description.id_for_label }}">小组简介</label>
+                <textarea id="{{ form.description.id_for_label }}" name="{{ form.description.html_name }}" rows="5" placeholder="介绍这个小组关注的课程、学习目标与活动安排">{{ form.description.value|default_if_none:'' }}</textarea>
+                {{ form.description.errors }}
+            </div>
+            <div class="field">
+                <label for="{{ form.course_tags.id_for_label }}">课程标签</label>
+                <input id="{{ form.course_tags.id_for_label }}" name="{{ form.course_tags.html_name }}" value="{{ form.course_tags.value|default_if_none:'' }}" placeholder="输入课程名后回车添加，例如 数据结构">
+                {{ form.course_tags.errors }}
+            </div>
+            <div class="field">
+                <label for="{{ form.join_method.id_for_label }}">加入方式</label>
+                <select id="{{ form.join_method.id_for_label }}" name="{{ form.join_method.html_name }}">
+                    {% for value, label in form.join_method.field.choices %}
+                        <option value="{{ value }}" {% if form.join_method.value == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-actions">
+                <button class="button" type="submit">保存并创建</button>
+                <a class="button secondary" href="{% url 'study_groups:list' %}">取消</a>
+            </div>
         </form>
     </section>
+    <aside class="side-card">
+        <h3>填写建议</h3>
+        <ol class="tip-list">
+            <li>名称写清课程与用途，方便同学搜索到。</li>
+            <li>简介里写明学习目标与每周活动时间。</li>
+            <li>添加课程标签后，系统会把小组推荐给同课同学。</li>
+        </ol>
+    </aside>
+</div>
 {% endblock %}

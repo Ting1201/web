@@ -1,15 +1,41 @@
-{% extends "base.html" %}
+{% extends "auth_base.html" %}
 
 {% block title %}登录 | 学习互助系统{% endblock %}
 
-{% block content %}
-    <section class="form-panel">
-        <h1>登录</h1>
-        <form method="post">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit">登录</button>
-        </form>
-        <p>还没有账号？<a href="{% url 'accounts:register' %}">立即注册</a></p>
-    </section>
+{% block auth_content %}
+<div class="auth-tabs">
+    <a class="active" href="{% url 'accounts:login' %}">登录</a>
+    <a href="{% url 'accounts:register' %}">注册</a>
+</div>
+<h1 class="auth-title">欢迎回来</h1>
+<p class="auth-subtitle">登录后继续你的学习计划</p>
+
+<form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {{ form.non_field_errors }}
+    <div class="field">
+        <label for="{{ form.identifier.id_for_label }}">手机号 / 邮箱</label>
+        <input id="{{ form.identifier.id_for_label }}" name="{{ form.identifier.html_name }}" type="text" value="{{ form.identifier.value|default_if_none:'' }}" placeholder="请输入用户名、手机号或邮箱">
+        {{ form.identifier.errors }}
+    </div>
+    <div class="field">
+        <div class="field-row">
+            <label for="{{ form.password.id_for_label }}">密码</label>
+            <a class="muted-link" href="{% url 'accounts:password_reset' %}">忘记密码？</a>
+        </div>
+        <input id="{{ form.password.id_for_label }}" name="{{ form.password.html_name }}" type="password" placeholder="请输入登录密码">
+        {{ form.password.errors }}
+    </div>
+    <div class="auth-actions">
+        <button class="button" type="submit">登录</button>
+    </div>
+</form>
+
+<div class="divider">或使用以下方式登录</div>
+<div class="third-party">
+    <button type="button">微信登录</button>
+    <button type="button">验证码登录</button>
+</div>
+<p class="auth-bottom">登录即代表同意《用户服务协议》与《隐私政策》</p>
 {% endblock %}

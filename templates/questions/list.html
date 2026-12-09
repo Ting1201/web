@@ -3,22 +3,52 @@
 {% block title %}问题广场 | 学习互助系统{% endblock %}
 
 {% block content %}
-    <div class="page-heading">
+<div class="page-heading">
+    <div>
         <h1>问题广场</h1>
-        <a class="button" href="{% url 'questions:create' %}">发布问题</a>
+        <p>共 {{ total_count }} 个问题 · 其中 {{ pending_count }} 个待解决</p>
     </div>
-    <form class="search-form" method="get" action="{% url 'questions:list' %}">
-        {{ form.as_p }}
-        <button type="submit">筛选</button>
-    </form>
+    <a class="button" href="{% url 'questions:create' %}">发布问题</a>
+</div>
+
+<form class="search-form" method="get" action="{% url 'questions:list' %}">
+    <div class="field">
+        <input type="search" name="keyword" value="{{ form.keyword.value|default_if_none:'' }}" placeholder="搜索问题标题或关键字">
+    </div>
+    <div class="field">
+        <select name="knowledge_point">
+            <option value="">全部知识点</option>
+            {% for point in knowledge_points %}
+                <option value="{{ point }}" {% if form.knowledge_point.value == point %}selected{% endif %}>{{ point }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="field">
+        <select name="status">
+            <option value="">全部状态</option>
+            {% for value, label in form.status.field.choices %}
+                <option value="{{ value }}" {% if form.status.value == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit">筛选</button>
+</form>
+
+<section class="panel">
+    <div class="panel-head">
+        <span class="panel-title">全部问题</span>
+        <span class="list-meta">按最近活跃排序</span>
+    </div>
     {% for question in questions %}
-        <article class="card">
-            <span class="badge">{{ question.get_status_display }}</span>
-            <h2><a href="{% url 'questions:detail' question.pk %}">{{ question.title }}</a></h2>
-            <p>{{ question.content|truncatechars:100 }}</p>
-            <small>{{ question.group.name }} · {{ question.author.profile.display_name|default:question.author.username }}</small>
-        </article>
+        <a class="list-row" href="{% url 'questions:detail' question.pk %}">
+            <span class="badge {% if question.status == 'resolved' %}success{% endif %}">{{ question.get_status_display }}</span>
+            <div class="list-main">
+                <div class="list-title">{{ question.title }}</div>
+                <div class="list-meta">{{ question.group.name }} · {{ question.answer_count }} 个回答 · {{ question.updated_at|timesince }}前</div>
+            </div>
+        </a>
     {% empty %}
-        <p>没有符合条件的问题。</p>
+        <p class="list-meta">没有符合条件的问题。</p>
     {% endfor %}
+</section>
 {% endblock %}
