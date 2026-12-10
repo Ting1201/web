@@ -21,5 +21,3 @@ class UserProfile(models.Model):
 
     def __str__(self):  
         return f"{self.display_name or self.user.username} ({self.get_role_display()})"
-
-# Create your models here.
