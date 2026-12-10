@@ -17,12 +17,12 @@
             {{ form.non_field_errors }}
             <div class="field">
                 <label for="{{ form.group.id_for_label }}">所属小组</label>
-                <select id="{{ form.group.id_for_label }}" name="{{ form.group.html_name }}">
-                    {% for value, label in form.group.field.choices %}
-                        <option value="{{ value }}" {% if form.group.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
-                    {% endfor %}
-                </select>
-                {{ form.group.errors }}
+                {% if has_groups is False %}
+                    <p class="list-meta">你还没有加入任何小组，请先去<a href="{% url 'study_groups:list' %}">学习小组</a>申请加入，通过后再来提问。</p>
+                {% else %}
+                    {{ form.group }}
+                    {{ form.group.errors }}
+                {% endif %}
             </div>
             <div class="field">
                 <label for="{{ form.title.id_for_label }}">问题标题</label>
@@ -40,7 +40,11 @@
                 {{ form.content.errors }}
             </div>
             <div class="form-actions">
-                <button class="button" type="submit">发布</button>
+                {% if has_groups is False %}
+                    <a class="button" href="{% url 'study_groups:list' %}">去找小组</a>
+                {% else %}
+                    <button class="button" type="submit">发布</button>
+                {% endif %}
                 <a class="button secondary" href="{% url 'questions:list' %}">取消</a>
             </div>
         </form>

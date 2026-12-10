@@ -1,74 +1,200 @@
-from django.shortcuts import render
-
-from django.contrib import messages
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count, Q
-from django.shortcuts import get_object_or_404, redirect
-from django.views.decorators.http import require_POST
+from django.contrib import messages
+from django.db.models import Q, Count
 
-from .forms import StudyGroupForm
-from .models import GroupMember, StudyGroup
-
+from .models import StudyGroup, Category, GroupApply, GroupMember
+from .forms import GroupForm, ApplyMessageForm
 
 @login_required
 def group_list(request):
-    """小组列表，支持关键字搜索与加入/创建状态筛选。"""
-    query = request.GET.get("q", "").strip()
+    keyword = request.GET.get("q", "").strip()
     filter_type = request.GET.get("filter", "all")
-    groups = StudyGroup.objects.select_related("owner").annotate(
-        member_count=Count("memberships", distinct=True),
-        pending_count=Count(
-            "questions", filter=Q(questions__status="pending"), distinct=True
-        ),
-    )
-    if query:
-        groups = groups.filter(Q(name__icontains=query) | Q(description__icontains=query) | Q(course_tags__icontains=query))
+
+    groups = StudyGroup.objects.annotate(member_count=Count("members", distinct=True))
+
+    if keyword:
+        groups = groups.filter(Q(title__icontains=keyword) | Q(intro__icontains=keyword))
+
+    joined_ids = request.user.group_memberships.values_list("group_id", flat=True)
     if filter_type == "joined":
-        groups = groups.filter(memberships__user=request.user)
+        groups = groups.filter(id__in=joined_ids)
     elif filter_type == "created":
-        groups = groups.filter(owner=request.user)
+        groups = groups.filter(creator=request.user)
+
+    groups = groups.order_by("-created_at")
+
     context = {
         "groups": groups,
-        "query": query,
-        "filter_type": filter_type,
+        "categories": Category.objects.all(),
         "total_count": StudyGroup.objects.count(),
-        "joined_count": StudyGroup.objects.filter(memberships__user=request.user).distinct().count(),
+        "joined_count": len(set(joined_ids)),
+        "query": keyword,
+        "filter_type": filter_type,
     }
     return render(request, "study_groups/list.html", context)
 
+@login_required
+def group_create(request):
+    if request.method == "POST":
+        form = GroupForm(request.POST)
+        if form.is_valid():
+            g = form.save(commit=False)
+            g.creator = request.user
+            g.save()
+            # 创建人自动成为组长
+            GroupMember.objects.create(group=g, user=request.user, role="leader")
+            messages.success(request, "小组创建成功")
+            return redirect("study_groups:detail", pk=g.pk)
+    else:
+        form = GroupForm()
+    return render(request, "study_groups/form.html", {"form": form})
 
 @login_required
 def group_detail(request, pk):
-    """小组详情。TODO: 只允许组员或教师查看内部问题。"""
     group = get_object_or_404(StudyGroup, pk=pk)
-    return render(request, "study_groups/detail.html", {"group": group})
-
+    is_member = GroupMember.objects.filter(group=group, user=request.user).exists()
+    has_apply = GroupApply.objects.filter(
+        group=group, applicant=request.user, status="pending"
+    ).exists()
+    return render(request, "study_groups/detail.html", {
+        "group": group,
+        "members": group.members.select_related("user"),
+        "questions": group.questions.all()[:10],
+        "is_member": is_member,
+        "has_apply": has_apply,
+    })
 
 @login_required
-def group_create(request):
-    """创建小组，并把创建者同时登记为组长。"""
-    form = StudyGroupForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        group = form.save(commit=False)
-        group.owner = request.user
-        group.save()
-        GroupMember.objects.create(
-            group=group,
-            user=request.user,
-            role=GroupMember.Role.OWNER,
-        )
-        messages.success(request, "学习小组创建成功。")
-        return redirect("study_groups:detail", pk=group.pk)
-    return render(request, "study_groups/form.html", {"form": form, "title": "创建学习小组"})
-
-
-@login_required
-@require_POST
-def group_join(request, pk):
-    """加入小组。TODO: 支持审核或邀请码。"""
+def group_apply(request, pk):
+    """提交加入申请。审核条件在提交前先做一遍，避免产生无效申请。"""
     group = get_object_or_404(StudyGroup, pk=pk)
-    GroupMember.objects.get_or_create(group=group, user=request.user)
-    messages.success(request, "已加入学习小组。")
+
+    if request.method != "POST":
+        return redirect("study_groups:detail", pk=pk)
+
+    # 条件1：小组必须处于招募中
+    if group.status == "full":
+        messages.error(request, "该小组人数已满，无法申请")
+        return redirect("study_groups:detail", pk=pk)
+    if group.status != "recruiting":
+        messages.error(request, "该小组已解散，无法申请")
+        return redirect("study_groups:detail", pk=pk)
+
+    # 条件2：不能是已加入的成员（包含组长）
+    if GroupMember.objects.filter(group=group, user=request.user).exists():
+        messages.error(request, "你已经是小组成员，无需重复申请")
+        return redirect("study_groups:detail", pk=pk)
+
+    # 条件3：人数已到上限时直接置为已满，不再接收申请
+    if group.members.count() >= group.max_num:
+        group.status = "full"
+        group.save(update_fields=["status"])
+        messages.error(request, "该小组人数已满，无法申请")
+        return redirect("study_groups:detail", pk=pk)
+
+    # 条件4：不能重复提交待审核的申请
+    if GroupApply.objects.filter(group=group, applicant=request.user, status="pending").exists():
+        messages.error(request, "你已提交申请，请等待组长审核")
+        return redirect("study_groups:detail", pk=pk)
+
+    # 条件5：申请留言必须是有效内容（表单里做长度与空值校验）
+    form = ApplyMessageForm(request.POST)
+    if not form.is_valid():
+        for field, errors in form.errors.items():
+            for error in errors:
+                messages.error(request, error)
+        return redirect("study_groups:detail", pk=pk)
+
+    apply = form.save(commit=False)
+    apply.group = group
+    apply.applicant = request.user
+    apply.save()
+    messages.success(request, "申请已提交，等待组长审核")
     return redirect("study_groups:detail", pk=pk)
 
-# Create your views here.
+@login_required
+def apply_review(request, pk):
+    """组长审核加入申请。通过/拒绝都要满足下面的审核条件。"""
+    apply_obj = get_object_or_404(GroupApply, pk=pk)
+    group = apply_obj.group
+
+    if request.method != "POST":
+        return redirect("study_groups:detail", pk=group.pk)
+
+    # 条件1：只有组长（创建人）有审核权限
+    if group.creator != request.user:
+        messages.error(request, "只有组长可以审核加入申请")
+        return redirect("study_groups:detail", pk=group.pk)
+
+    # 条件2：只能审核「待审核」状态的申请，避免重复处理
+    if apply_obj.status != "pending":
+        messages.error(request, "该申请已处理过，不能重复审核")
+        return redirect("study_groups:detail", pk=group.pk)
+
+    # 条件3：动作必须是明确的操作
+    action = request.POST.get("action")
+    if action not in ("pass", "reject"):
+        messages.error(request, "无效的审核操作")
+        return redirect("study_groups:detail", pk=group.pk)
+
+    note = request.POST.get("note", "").strip()
+    apply_obj.review_note = note
+
+    if action == "pass":
+        # 条件4：小组已满 / 已解散时不允许再放入新人
+        if group.status == "closed":
+            messages.error(request, "小组已解散，无法通过申请")
+            return redirect("study_groups:detail", pk=group.pk)
+        if group.members.count() >= group.max_num:
+            group.status = "full"
+            group.save(update_fields=["status"])
+            apply_obj.status = "reject"
+            apply_obj.review_note = note or "小组人数已满，自动拒绝"
+            apply_obj.save()
+            messages.error(request, "小组人数已满，该申请已自动拒绝")
+            return redirect("study_groups:detail", pk=group.pk)
+
+        # 条件5：申请人不能已经是成员（防止重复入组）
+        GroupMember.objects.get_or_create(
+            group=group, user=apply_obj.applicant, defaults={"role": "member"},
+        )
+        apply_obj.status = "pass"
+
+        # 达到上限则关闭招募
+        if group.members.count() >= group.max_num:
+            group.status = "full"
+            group.save(update_fields=["status"])
+        messages.success(request, "已通过申请，申请人已加入小组")
+    else:
+        apply_obj.status = "reject"
+        if not note:
+            apply_obj.review_note = "未填写拒绝理由"
+        messages.success(request, "已拒绝该申请")
+
+    apply_obj.save()
+    return redirect("study_groups:detail", pk=group.pk)
+
+@login_required
+def member_list(request, pk):
+    group = get_object_or_404(StudyGroup, pk=pk)
+    if not GroupMember.objects.filter(group=group, user=request.user).exists():
+        messages.error(request, "只有成员可以查看成员列表")
+        return redirect("study_groups:detail", pk=pk)
+    members = group.members.select_related("user")
+    return render(request, "study_groups/member_list.html", {
+        "group": group,
+        "members": members,
+    })
+
+@login_required
+def group_quit(request, pk):
+    group = get_object_or_404(StudyGroup, pk=pk)
+    mem = get_object_or_404(GroupMember, group=group, user=request.user)
+    # 组长不能直接退出（业务规则，防止小组无负责人）
+    if mem.role == "leader":
+        messages.error(request, "组长不能直接退出，请先移交或解散小组")
+        return redirect("study_groups:members", pk=pk)
+    mem.delete()
+    messages.success(request, "已退出小组")
+    return redirect("study_groups:list")

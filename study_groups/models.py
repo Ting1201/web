@@ -1,65 +1,58 @@
 from django.db import models
-from django.conf import settings
+from django.contrib.auth.models import User
 
-
-class StudyGroup(models.Model):
-    """学习小组。TODO: 可增加分类、公告和加入审核状态。"""
-
-    class JoinMethod(models.TextChoices):
-        FREE = "free", "所有同学可自由加入"
-        APPROVAL = "approval", "需要组长审核"
-        INVITE = "invite", "仅邀请加入"
-
-    name = models.CharField("小组名称", max_length=100, unique=True)
-    description = models.TextField("小组简介", blank=True)
-    course_tags = models.CharField("课程标签", max_length=200, blank=True)
-    join_method = models.CharField(
-        "加入方式", max_length=20, choices=JoinMethod.choices, default=JoinMethod.FREE
-    )
-    owner = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        related_name="owned_study_groups",
-    )
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ["-created_at"]
+class Category(models.Model):
+    name = models.CharField(max_length=50, verbose_name="分类名称")
+    description = models.TextField(blank=True, verbose_name="分类描述")
 
     def __str__(self):
         return self.name
 
-    @property
-    def abbreviation(self):
-        return (self.name[:2] or "组").upper()
 
-    @property
-    def tags_list(self):
-        return [tag.strip() for tag in self.course_tags.split(",") if tag.strip()]
+class StudyGroup(models.Model):
+    STATUS_CHOICES = (
+        ("recruiting", "招募中"),
+        ("full", "已满"),
+        ("closed", "已解散"),
+    )
+    title = models.CharField(max_length=100, verbose_name="小组名称")
+    intro = models.TextField(verbose_name="小组介绍", null=True, blank=True)
+    max_num = models.PositiveIntegerField(verbose_name="最大人数")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="recruiting")
+    category = models.ForeignKey(
+        Category, on_delete=models.SET_NULL, null=True, blank=True, related_name="groups"
+    )
+    creator = models.ForeignKey(User, on_delete=models.CASCADE, related_name="created_groups", null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.title
+
+
+class GroupApply(models.Model):
+    STATUS_CHOICES = (
+        ("pending", "待审核"),
+        ("pass", "通过"),
+        ("reject", "拒绝"),
+        ("close", "关闭"),
+    )
+    group = models.ForeignKey(StudyGroup, on_delete=models.CASCADE, related_name="applies")
+    applicant = models.ForeignKey(User, on_delete=models.CASCADE, related_name="group_applies")
+    message = models.TextField(blank=True, verbose_name="申请留言")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="pending")
+    review_note = models.TextField(blank=True, verbose_name="审核备注")
+    created_at = models.DateTimeField(auto_now_add=True)
 
 
 class GroupMember(models.Model):
-    """用户与小组的成员关系。TODO: 维护 OWNER/MEMBER 权限。"""
-
-    class Role(models.TextChoices):
-        OWNER = "owner", "组长"
-        MEMBER = "member", "组员"
-
-    group = models.ForeignKey(StudyGroup, on_delete=models.CASCADE, related_name="memberships")
-    user = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        related_name="group_memberships",
+    ROLE_CHOICES = (
+        ("leader", "组长"),
+        ("member", "普通成员"),
     )
-    role = models.CharField(max_length=10, choices=Role.choices, default=Role.MEMBER)
+    group = models.ForeignKey(StudyGroup, on_delete=models.CASCADE, related_name="members")
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="group_memberships")
+    role = models.CharField(max_length=10, choices=ROLE_CHOICES, default="member")
     joined_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        constraints = [
-            models.UniqueConstraint(fields=["group", "user"], name="unique_group_member")
-        ]
-
-    def __str__(self):
-        return f"{self.group} - {self.user}"
-
-# Create your models here.
+        unique_together = ("group", "user")

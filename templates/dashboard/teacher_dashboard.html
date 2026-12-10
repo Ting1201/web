@@ -17,7 +17,7 @@
             {% for question in top_five %}
                 <tr>
                     <td><a href="{% url 'questions:detail' question.pk %}">{{ question.title }}</a></td>
-                    <td>{{ question.group.name }}</td>
+                    <td>{{ question.group.title }}</td>
                     <td>{{ question.answer_count }}</td>
                 </tr>
             {% empty %}

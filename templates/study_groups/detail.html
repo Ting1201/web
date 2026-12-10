@@ -1,19 +1,80 @@
 {% extends "base.html" %}
 
-{% block title %}{{ group.name }} | 学习互助系统{% endblock %}
+{% block title %}{{ group.title }} | 学习互助系统{% endblock %}
 
 {% block content %}
     <section class="hero">
-        <h1>{{ group.name }}</h1>
-        <p>{{ group.description|default:"暂无简介" }}</p>
+        <h1>{{ group.title }}</h1>
+        <p>{{ group.intro|default:"暂无简介" }}</p>
+        <p class="list-meta">
+            成员 {{ group.members.count }}/{{ group.max_num }} · {{ group.get_status_display }}
+            {% if group.category %}· {{ group.category.name }}{% endif %}
+            {% if group.creator %}· 组长 {{ group.creator.profile.display_name|default:group.creator.username }}{% endif %}
+        </p>
     </section>
+
     <div class="actions">
         <a class="button" href="{% url 'questions:create' %}?group={{ group.pk }}">发布问题</a>
-        <form method="post" action="{% url 'study_groups:join' group.pk %}">
-            {% csrf_token %}
-            <button type="submit">加入小组</button>
-        </form>
+
+        {% if is_member %}
+            <a class="button secondary" href="{% url 'study_groups:members' group.pk %}">成员列表</a>
+            <form method="post" action="{% url 'study_groups:quit' group.pk %}">
+                {% csrf_token %}
+                <button type="submit">退出小组</button>
+            </form>
+        {% elif has_apply %}
+            <button type="button" disabled>申请审核中，请等待组长处理</button>
+        {% elif group.status == 'recruiting' and group.members.count < group.max_num %}
+            <form method="post" action="{% url 'study_groups:join' group.pk %}">
+                {% csrf_token %}
+                <div class="field">
+                    <textarea name="message" rows="2" placeholder="填写申请理由，例如：我在学 Django，想一起做项目" required></textarea>
+                </div>
+                <button type="submit">申请加入</button>
+            </form>
+        {% elif group.status == 'full' %}
+            <button type="button" disabled>人数已满，停止招募</button>
+        {% else %}
+            <button type="button" disabled>该小组已解散</button>
+        {% endif %}
     </div>
-    {# TODO: 展示成员列表、组内问题列表和组长管理入口。 #}
-    <section class="card"><p>成员列表和组内问题列表将在这里展示。</p></section>
+
+    <section class="card">
+        <h3>组内问题</h3>
+        {% for question in questions %}
+            <a class="list-row" href="{% url 'questions:detail' question.pk %}">
+                <span class="badge {% if question.status == 'resolved' %}success{% endif %}">{{ question.get_status_display }}</span>
+                <div class="list-main">
+                    <div class="list-title">{{ question.title }}</div>
+                    <div class="list-meta">{{ question.author.profile.display_name|default:question.author.username }} · {{ question.created_at|timesince }}前</div>
+                </div>
+            </a>
+        {% empty %}
+            <p class="list-meta">这个小组还没有提问，发第一个吧。</p>
+        {% endfor %}
+    </section>
+
+    {% if group.creator == request.user %}
+    <section class="card">
+        <h3>待审核申请</h3>
+        {% for apply in group.applies.all %}
+            {% if apply.status == 'pending' %}
+            <div class="list-row">
+                <div class="list-main">
+                    <div class="list-title">{{ apply.applicant.profile.display_name|default:apply.applicant.username }}</div>
+                    <div class="list-meta">{{ apply.message|default:"未填写留言" }}</div>
+                </div>
+                <form method="post" action="{% url 'study_groups:review' apply.pk %}">
+                    {% csrf_token %}
+                    <input type="text" name="note" placeholder="审核备注">
+                    <button class="button" name="action" value="pass">通过</button>
+                    <button class="button secondary" name="action" value="reject">拒绝</button>
+                </form>
+            </div>
+            {% endif %}
+        {% empty %}
+            <p class="list-meta">暂无申请。</p>
+        {% endfor %}
+    </section>
+    {% endif %}
 {% endblock %}
