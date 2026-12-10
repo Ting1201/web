@@ -1,54 +1,201 @@
+
 {% extends "base.html" %}
 
 {% block title %}问题广场 | 学习互助系统{% endblock %}
 
 {% block content %}
+
 <div class="page-heading">
     <div>
         <h1>问题广场</h1>
-        <p>共 {{ total_count }} 个问题 · 其中 {{ pending_count }} 个待解决</p>
+        <p>
+            共 {{ total_count }} 个问题，
+            其中 {{ pending_count }} 个待解决
+        </p>
     </div>
-    <a class="button" href="{% url 'questions:create' %}">发布问题</a>
+
+    <a class="button" href="{% url 'questions:create' %}">
+        + 发布问题
+    </a>
 </div>
 
-<form class="search-form" method="get" action="{% url 'questions:list' %}">
-    <div class="field">
-        <input type="search" name="keyword" value="{{ form.keyword.value|default_if_none:'' }}" placeholder="搜索问题标题或关键字">
-    </div>
-    <div class="field">
-        <select name="knowledge_point">
-            <option value="">全部知识点</option>
-            {% for point in knowledge_points %}
-                <option value="{{ point }}" {% if form.knowledge_point.value == point %}selected{% endif %}>{{ point }}</option>
-            {% endfor %}
-        </select>
-    </div>
-    <div class="field">
-        <select name="status">
-            <option value="">全部状态</option>
-            {% for value, label in form.status.field.choices %}
-                <option value="{{ value }}" {% if form.status.value == value %}selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-        </select>
-    </div>
-    <button type="submit">筛选</button>
-</form>
-
+<!-- 问题检索 -->
 <section class="panel">
     <div class="panel-head">
-        <span class="panel-title">全部问题</span>
-        <span class="list-meta">按最近活跃排序</span>
+        <span class="panel-title">问题检索</span>
+        <span class="list-meta">
+            当前找到 {{ result_count }} 个问题
+        </span>
     </div>
-    {% for question in questions %}
-        <a class="list-row" href="{% url 'questions:detail' question.pk %}">
-            <span class="badge {% if question.status == 'resolved' %}success{% endif %}">{{ question.get_status_display }}</span>
-            <div class="list-main">
-                <div class="list-title">{{ question.title }}</div>
-                <div class="list-meta">{{ question.group.name }} · {{ question.answer_count }} 个回答 · {{ question.updated_at|timesince }}前</div>
-            </div>
+
+    <form class="search-form"
+          method="get"
+          action="{% url 'questions:list' %}">
+
+        <div class="field">
+            <input
+                type="search"
+                name="keyword"
+                value="{{ form.keyword.value|default_if_none:'' }}"
+                placeholder="搜索问题标题或内容"
+                maxlength="100"
+                aria-label="搜索问题标题或内容"
+            >
+        </div>
+
+        <div class="field">
+            <select name="group" aria-label="选择学习小组">
+                <option value="">全部小组</option>
+
+                {% for value, label in form.group.field.choices %}
+                    {% if value %}
+                        <option
+                            value="{{ value }}"
+                            {% if form.group.value|stringformat:"s" == value %}selected{% endif %}
+                        >
+                            {{ label }}
+                        </option>
+                    {% endif %}
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="field">
+            <select
+                name="knowledge_point"
+                aria-label="选择知识点"
+            >
+                <option value="">全部知识点</option>
+
+                {% for point in knowledge_points %}
+                    <option
+                        value="{{ point }}"
+                        {% if form.knowledge_point.value == point %}selected{% endif %}
+                    >
+                        {{ point }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="field">
+            <select name="status" aria-label="选择问题状态">
+
+                {% for value, label in form.status.field.choices %}
+                    <option
+                        value="{{ value }}"
+                        {% if form.status.value == value %}selected{% endif %}
+                    >
+                        {{ label }}
+                    </option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <button type="submit">搜索</button>
+
+        <a class="button secondary"
+           href="{% url 'questions:list' %}">
+            重置
         </a>
-    {% empty %}
-        <p class="list-meta">没有符合条件的问题。</p>
-    {% endfor %}
+
+    </form>
 </section>
+
+<!-- 问题列表 -->
+<section class="panel">
+
+    <div class="panel-head">
+        <span class="panel-title">全部问题</span>
+
+        <span class="list-meta">
+            按最近活跃排序
+            {% if page_obj.paginator.num_pages > 1 %}
+                · 第 {{ page_obj.number }} / {{ page_obj.paginator.num_pages }} 页
+            {% endif %}
+        </span>
+    </div>
+
+    {% for question in questions %}
+
+        <a class="list-row"
+           href="{% url 'questions:detail' question.pk %}">
+
+            <span class="badge {% if question.status == 'resolved' %}success{% endif %}">
+                {{ question.get_status_display }}
+            </span>
+
+            <div class="list-main">
+
+                <div class="list-title">
+                    {{ question.title }}
+                </div>
+
+                <div class="list-meta">
+                    {{ question.group.name }}
+                    · {{ question.author.profile.display_name|default:question.author.username }}
+                    · {{ question.knowledge_point|default:"未分类" }}
+                    · {{ question.answer_count }} 个回答
+                    · {{ question.updated_at|timesince }}前
+                </div>
+
+            </div>
+
+        </a>
+
+    {% empty %}
+
+        <div class="empty-state">
+            <h3>暂时没有找到相关问题</h3>
+            <p class="list-meta">
+                可以尝试更换关键词或筛选条件，也可以发布一个新问题。
+            </p>
+
+            <a class="button"
+               href="{% url 'questions:create' %}">
+                发布问题
+            </a>
+        </div>
+
+    {% endfor %}
+
+    <!-- 分页控件：保留当前筛选条件 -->
+    {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="pagination" aria-label="问题列表分页">
+
+            {% if page_obj.has_previous %}
+                <a class="page-link"
+                   href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.previous_page_number }}">
+                    上一页
+                </a>
+            {% else %}
+                <span class="page-link disabled">上一页</span>
+            {% endif %}
+
+            {% for number in page_obj.paginator.page_range %}
+                {% if number == page_obj.number %}
+                    <span class="page-link current">{{ number }}</span>
+                {% else %}
+                    <a class="page-link"
+                       href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ number }}">
+                        {{ number }}
+                    </a>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <a class="page-link"
+                   href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.next_page_number }}">
+                    下一页
+                </a>
+            {% else %}
+                <span class="page-link disabled">下一页</span>
+            {% endif %}
+
+        </nav>
+    {% endif %}
+
+</section>
+
 {% endblock %}

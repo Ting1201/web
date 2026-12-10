@@ -1,57 +1,139 @@
+
 {% extends "base.html" %}
 
-{% block title %}发布问题 | 学习互助系统{% endblock %}
+{% block title %}{{ title|default:"发布问题" }} | 学习互助系统{% endblock %}
 
 {% block content %}
+
 <div class="page-heading">
     <div>
-        <h1>发布问题</h1>
-        <p>把卡住的地方说清楚，同学和学长更容易给出答案</p>
+        <h1>{{ title|default:"发布问题" }}</h1>
+
+        <p>
+            {% if title == "编辑问题" %}
+                修改问题信息，让其他同学更好地理解你的问题。
+            {% else %}
+                把遇到的困难描述清楚，让同学们更容易帮助你。
+            {% endif %}
+        </p>
     </div>
 </div>
 
 <div class="form-layout">
+
     <section class="form-card">
+
         <form method="post">
+
             {% csrf_token %}
+
             {{ form.non_field_errors }}
+
+            <!-- 所属学习小组 -->
             <div class="field">
-                <label for="{{ form.group.id_for_label }}">所属小组</label>
-                <select id="{{ form.group.id_for_label }}" name="{{ form.group.html_name }}">
-                    {% for value, label in form.group.field.choices %}
-                        <option value="{{ value }}" {% if form.group.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
-                    {% endfor %}
-                </select>
+
+                <label for="{{ form.group.id_for_label }}">
+                    所属学习小组 *
+                </label>
+
+                {{ form.group }}
+
                 {{ form.group.errors }}
+
             </div>
+
+            <!-- 问题标题 -->
             <div class="field">
-                <label for="{{ form.title.id_for_label }}">问题标题</label>
-                <input id="{{ form.title.id_for_label }}" name="{{ form.title.html_name }}" value="{{ form.title.value|default_if_none:'' }}" placeholder="用一句话描述你的问题，例如：二分查找边界条件怎么确定">
+
+                <label for="{{ form.title.id_for_label }}">
+                    问题标题 *
+                </label>
+
+                {{ form.title }}
+
                 {{ form.title.errors }}
+
             </div>
+
+            <!-- 知识点 -->
             <div class="field">
-                <label for="{{ form.knowledge_point.id_for_label }}">知识点</label>
-                <input id="{{ form.knowledge_point.id_for_label }}" name="{{ form.knowledge_point.html_name }}" value="{{ form.knowledge_point.value|default_if_none:'' }}" placeholder="例如：二分查找、时间复杂度">
+
+                <label for="{{ form.knowledge_point.id_for_label }}">
+                    知识点
+                </label>
+
+                {{ form.knowledge_point }}
+
                 {{ form.knowledge_point.errors }}
+
             </div>
+
+            <!-- 问题详情 -->
             <div class="field">
-                <label for="{{ form.content.id_for_label }}">问题详情</label>
-                <textarea id="{{ form.content.id_for_label }}" name="{{ form.content.html_name }}" rows="8" placeholder="补充你的思考过程、已尝试的方法与期望结果">{{ form.content.value|default_if_none:'' }}</textarea>
+
+                <label for="{{ form.content.id_for_label }}">
+                    问题详情 *
+                </label>
+
+                {{ form.content }}
+
                 {{ form.content.errors }}
+
             </div>
+
+            <p class="list-meta">
+                * 为必填内容，请尽量详细描述遇到的问题。
+            </p>
+
+            <!-- 操作按钮 -->
             <div class="form-actions">
-                <button class="button" type="submit">发布</button>
-                <a class="button secondary" href="{% url 'questions:list' %}">取消</a>
+
+                <button class="button" type="submit">
+                    {% if title == "编辑问题" %}
+                        保存修改
+                    {% else %}
+                        发布问题
+                    {% endif %}
+                </button>
+
+                <a class="button secondary"
+                   href="{% url 'questions:list' %}">
+                    取消
+                </a>
+
             </div>
+
         </form>
+
     </section>
+
+    <!-- 提问小贴士 -->
     <aside class="side-card">
+
         <h3>提问小贴士</h3>
+
         <ol class="tip-list">
-            <li>说明你已经尝试过的思路与得到的报错信息。</li>
-            <li>贴出关键代码片段，并注明运行环境与版本。</li>
-            <li>解决后记得标记为已解决，方便同学检索到。</li>
+
+            <li>
+                明确描述问题，尽量使用简洁的标题。
+            </li>
+
+            <li>
+                说明已经尝试过的方法以及遇到的困难。
+            </li>
+
+            <li>
+                填写相关知识点，方便其他同学检索。
+            </li>
+
+            <li>
+                解决问题后，记得采纳最佳答案。
+            </li>
+
         </ol>
+
     </aside>
+
 </div>
+
 {% endblock %}

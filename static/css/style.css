@@ -161,6 +161,13 @@ input:focus, textarea:focus, select:focus { border-color: var(--blue); box-shado
 .form-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
 .answer.accepted { border: 2px solid var(--success); }
 
+/* 问题列表分页 */
+.pagination { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 18px; }
+.page-link { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 34px; padding: 0 10px; border: 1px solid #2a3c58; border-radius: 8px; background: #14243b; color: var(--muted); font-size: 13px; }
+.page-link:hover { background: var(--panel-3); color: var(--text); }
+.page-link.current { background: var(--blue); border-color: var(--blue); color: #fff; }
+.page-link.disabled { opacity: .45; cursor: default; }
+
 @media (max-width: 1440px) {
     .app-page { min-width: 0; }
     .page, .app-page > .messages { width: auto; margin-left: 40px; margin-right: 40px; }

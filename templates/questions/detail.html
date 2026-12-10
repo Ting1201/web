@@ -7,7 +7,12 @@
         <span class="badge">{{ question.get_status_display }}</span>
         <h1>{{ question.title }}</h1>
         <p>{{ question.content|linebreaksbr }}</p>
-        <small>{{ question.group.name }} · {{ question.author.profile.display_name|default:question.author.username }}</small>
+        <small>
+            {{ question.group.name }}
+            · {{ question.knowledge_point|default:"未分类" }}
+            · {{ question.author.profile.display_name|default:question.author.username }}
+            · {{ question.created_at|date:"Y-m-d H:i" }}
+        </small>
     </article>
 
     <div class="actions">
@@ -20,7 +25,7 @@
         {% endif %}
     </div>
 
-    <h2>回答（{{ answers|length }}）</h2>
+    <h2>回答（{{ answer_count }}）</h2>
     {% for answer in answers %}
         <article class="card answer {% if answer.is_accepted %}accepted{% endif %}">
             {% if answer.is_accepted %}<span class="badge success">最佳答案</span>{% endif %}
