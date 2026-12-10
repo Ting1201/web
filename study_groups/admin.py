@@ -1,17 +1,19 @@
 from django.contrib import admin
-
-from .models import GroupMember, StudyGroup
-
+from .models import StudyGroup, Category, GroupApply, GroupMember
 
 @admin.register(StudyGroup)
 class StudyGroupAdmin(admin.ModelAdmin):
-    list_display = ("name", "owner", "created_at")
-    search_fields = ("name", "description")
+    list_display = ['title','creator','max_num','status','created_at']
 
+@admin.register(Category)
+class CategoryAdmin(admin.ModelAdmin):
+    list_display = ['name']
+
+@admin.register(GroupApply)
+class GroupApplyAdmin(admin.ModelAdmin):
+    list_display = ['group','applicant','status','created_at']
 
 @admin.register(GroupMember)
 class GroupMemberAdmin(admin.ModelAdmin):
-    list_display = ("group", "user", "role", "joined_at")
-    list_filter = ("role",)
+    list_display = ['group','user','role','joined_at']
 
-# Register your models here.

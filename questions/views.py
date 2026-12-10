@@ -80,7 +80,11 @@ def question_detail(request, pk):
 @login_required
 def question_create(request):
     """发布问题。TODO: 校验用户是否真的是所选小组成员。"""
-    form = QuestionForm(request.POST or None, user=request.user)
+    form = QuestionForm(
+        request.POST or None,
+        user=request.user,
+        initial={"group": request.GET.get("group")} if request.method == "GET" else None,
+    )
     if request.method == "POST" and form.is_valid():
         question = form.save(commit=False)
         if not is_group_member(request.user, question.group):
@@ -89,7 +93,11 @@ def question_create(request):
         question.save()
         messages.success(request, "问题发布成功。")
         return redirect("questions:detail", pk=question.pk)
-    return render(request, "questions/form.html", {"form": form, "title": "发布问题"})
+    return render(request, "questions/form.html", {
+        "form": form,
+        "title": "发布问题",
+        "has_groups": form.fields["group"].queryset.exists(),
+    })
 
 
 @login_required

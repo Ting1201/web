@@ -13,9 +13,11 @@ class QuestionPermissionTests(TestCase):
         self.owner = User.objects.create_user(username="owner", password="StrongPass123")
         self.member = User.objects.create_user(username="member", password="StrongPass123")
         self.outsider = User.objects.create_user(username="outsider", password="StrongPass123")
-        self.group = StudyGroup.objects.create(name="数据结构互助组", owner=self.owner)
-        GroupMember.objects.create(group=self.group, user=self.owner, role=GroupMember.Role.OWNER)
-        GroupMember.objects.create(group=self.group, user=self.member, role=GroupMember.Role.MEMBER)
+        self.group = StudyGroup.objects.create(
+            title="数据结构互助组", creator=self.owner, max_num=10
+        )
+        GroupMember.objects.create(group=self.group, user=self.owner, role="leader")
+        GroupMember.objects.create(group=self.group, user=self.member, role="member")
         self.question = Question.objects.create(
             group=self.group,
             author=self.owner,

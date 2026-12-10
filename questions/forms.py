@@ -16,7 +16,8 @@ class QuestionForm(forms.ModelForm):
 
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
-        # TODO: 只展示当前用户已加入的小组。
+        # 只展示当前用户已加入的小组
+        self.fields["group"].empty_label = "请选择所属小组"
         if user is not None:
             group_ids = user.group_memberships.values_list("group_id", flat=True)
             self.fields["group"].queryset = StudyGroup.objects.filter(id__in=group_ids)

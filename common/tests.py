@@ -27,11 +27,11 @@ class CoreWorkflowSmokeTest(TestCase):
         self.assertEqual(user.profile.role, "student")
 
         self.client.force_login(user)
-        group = StudyGroup.objects.create(name="测试小组", owner=user)
+        group = StudyGroup.objects.create(title="测试小组", creator=user, max_num=10)
         GroupMember.objects.create(
             group=group,
             user=user,
-            role=GroupMember.Role.OWNER,
+            role="leader",
         )
 
         response = self.client.post(

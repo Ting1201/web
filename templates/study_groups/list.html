@@ -13,7 +13,7 @@
 
 <form class="search-form" method="get" action="{% url 'study_groups:list' %}">
     <div class="field">
-        <input type="search" name="q" value="{{ query }}" placeholder="搜索小组名称或课程">
+        <input type="search" name="q" value="{{ query }}" placeholder="搜索小组名称或简介">
     </div>
     <div class="tabs" style="margin-bottom:0;">
         <a class="{% if filter_type == 'all' %}active{% endif %}" href="?filter=all&q={{ query }}">全部小组</a>
@@ -26,17 +26,19 @@
     {% for group in groups %}
         <article class="group-card">
             <div class="group-card-head">
-                <span class="icon-block">{{ group.abbreviation }}</span>
+                <span class="icon-block">{{ group.title|slice:":1" }}</span>
                 <div>
-                    <div class="list-title">{{ group.name }}</div>
-                    <div class="list-meta">{{ group.member_count }} 位成员 · 组长 {{ group.owner.profile.display_name|default:group.owner.username }}</div>
+                    <div class="list-title">{{ group.title }}</div>
+                    <div class="list-meta">
+                        {{ group.member_count }}/{{ group.max_num }} 人 · 组长
+                        {% if group.creator %}{{ group.creator.profile.display_name|default:group.creator.username }}{% else %}未知{% endif %}
+                        · {{ group.get_status_display }}
+                    </div>
                 </div>
             </div>
-            <p>{{ group.description|default:"暂无简介" }}</p>
+            <p>{{ group.intro|default:"暂无简介" }}</p>
             <div class="tag-row">
-                {% for tag in group.tags_list %}
-                    <span class="tag">{{ tag }}</span>
-                {% endfor %}
+                {% if group.category %}<span class="tag">{{ group.category.name }}</span>{% endif %}
             </div>
             <div style="margin-top:16px;">
                 <a class="button" href="{% url 'study_groups:detail' group.pk %}">进入小组</a>

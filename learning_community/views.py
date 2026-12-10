@@ -1,5 +1,4 @@
 """项目级公共视图。"""
-
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
 from django.shortcuts import render
@@ -8,7 +7,6 @@ from answers.models import Answer
 from questions.models import Question
 from study_groups.models import StudyGroup
 
-
 @login_required
 def home(request):
     """工作台首页：展示个人数据与最近动态。"""
@@ -16,7 +14,7 @@ def home(request):
     user_group_ids = user.group_memberships.values_list("group_id", flat=True)
 
     my_groups = StudyGroup.objects.filter(id__in=user_group_ids).annotate(
-        member_count=Count("memberships", distinct=True),
+        member_count=Count("members", distinct=True),
         pending_count=Count(
             "questions", filter=Q(questions__status=Question.Status.PENDING), distinct=True
         ),
@@ -24,6 +22,8 @@ def home(request):
 
     recent_questions = Question.objects.filter(group_id__in=user_group_ids).select_related(
         "group", "author"
+    ).annotate(
+        answer_count=Count("answers", distinct=True)
     ).order_by("-updated_at")[:3]
 
     context = {

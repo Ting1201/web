@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}{{ group.title }} - 成员列表 | 学习互助系统{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>{{ group.title }} · 成员列表</h1>
+        <p>共 {{ group.members.count }} 位成员</p>
+    </div>
+    <a class="button secondary" href="{% url 'study_groups:detail' group.pk %}">返回小组</a>
+</div>
+
+<section class="card">
+    {% for member in members %}
+        <div class="list-row">
+            <span class="icon-block">{{ member.user.profile.display_name|default:member.user.username|slice:":1" }}</span>
+            <div class="list-main">
+                <div class="list-title">
+                    {{ member.user.profile.display_name|default:member.user.username }}
+                    {% if member.role == 'leader' %}<span class="tag">组长</span>{% endif %}
+                </div>
+                <div class="list-meta">加入于 {{ member.joined_at|date:"Y-m-d" }}</div>
+            </div>
+        </div>
+    {% empty %}
+        <p class="list-meta">暂无成员。</p>
+    {% endfor %}
+</section>
+{% endblock %}

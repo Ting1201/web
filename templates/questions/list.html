@@ -44,7 +44,7 @@
             <span class="badge {% if question.status == 'resolved' %}success{% endif %}">{{ question.get_status_display }}</span>
             <div class="list-main">
                 <div class="list-title">{{ question.title }}</div>
-                <div class="list-meta">{{ question.group.name }} · {{ question.answer_count }} 个回答 · {{ question.updated_at|timesince }}前</div>
+                <div class="list-meta">{{ question.group.title }} · {{ question.answer_count }} 个回答 · {{ question.updated_at|timesince }}前</div>
             </div>
         </a>
     {% empty %}

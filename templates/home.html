@@ -5,7 +5,7 @@
 {% block content %}
 <div class="page-heading">
     <div>
-        <h1>下午好，{{ user.profile.display_name|default:user.username }}</h1>
+        <h1>{{ greeting }}，{{ user.profile.display_name|default:user.username }}</h1>
         <p>今天有 {{ pending_question_count }} 个新问题等待你的解答</p>
     </div>
     <div class="actions">
@@ -48,7 +48,7 @@
                 <span class="badge {% if question.status == 'resolved' %}success{% endif %}">{{ question.get_status_display }}</span>
                 <div class="list-main">
                     <div class="list-title">{{ question.title }}</div>
-                    <div class="list-meta">{{ question.group.name }} · {{ question.answer_count|default:0 }} 个回答 · {{ question.updated_at|timesince }}前</div>
+                    <div class="list-meta">{{ question.group.title }} · {{ question.answer_count|default:0 }} 个回答 · {{ question.updated_at|timesince }}前</div>
                 </div>
             </a>
         {% empty %}
@@ -63,9 +63,9 @@
         </div>
         {% for group in my_groups %}
             <a class="list-row" href="{% url 'study_groups:detail' group.pk %}">
-                <span class="icon-block">{{ group.abbreviation }}</span>
+                <span class="icon-block">{{ group.title|slice:":1" }}</span>
                 <div class="list-main">
-                    <div class="list-title">{{ group.name }}</div>
+                    <div class="list-title">{{ group.title }}</div>
                     <div class="list-meta">{{ group.member_count }} 位成员 · {{ group.pending_count }} 个待解决问题</div>
                 </div>
             </a>

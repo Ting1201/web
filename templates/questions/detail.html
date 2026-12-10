@@ -7,7 +7,7 @@
         <span class="badge">{{ question.get_status_display }}</span>
         <h1>{{ question.title }}</h1>
         <p>{{ question.content|linebreaksbr }}</p>
-        <small>{{ question.group.name }} · {{ question.author.profile.display_name|default:question.author.username }}</small>
+        <small>{{ question.group.title }} · {{ question.author.profile.display_name|default:question.author.username }}</small>
     </article>
 
     <div class="actions">
