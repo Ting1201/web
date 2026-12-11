@@ -64,11 +64,15 @@ def question_detail(request, pk):
     if not can_view_question(request.user, question):
         raise PermissionDenied
     answers = question.answers.select_related("author").order_by("-is_accepted", "-like_count", "created_at")
+    # 获取当前登录用户点赞过的所有回答 ID，用于前端渲染红心/灰心
+    liked_answer_ids = list(request.user.answer_likes.values_list('answer_id', flat=True))
     return render(
         request,
         "questions/detail.html",
         {
             "question": question,
+            # 将点赞过的回答 ID 列表传递给模板
+            "liked_answer_ids": liked_answer_ids,
             "answers": answers,
             "can_answer": is_group_member(request.user, question.group)
             and question.status == Question.Status.PENDING,
