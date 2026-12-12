@@ -19,7 +19,6 @@ class RegistrationTests(TestCase):
         self.assertRedirects(response, reverse("accounts:login"))
         user = User.objects.get(username="student1")
         self.assertEqual(user.profile.role, UserProfile.Role.STUDENT)
-        self.assertEqual(user.profile.display_name, "student1")
         self.assertEqual(user.profile.phone, "13800138000")
 
     def test_duplicate_phone_rejected(self):

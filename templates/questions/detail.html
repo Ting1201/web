@@ -7,7 +7,7 @@
         <span class="badge">{{ question.get_status_display }}</span>
         <h1>{{ question.title }}</h1>
         <p>{{ question.content|linebreaksbr }}</p>
-        <small>{{ question.group.title }} · {{ question.author.profile.display_name|default:question.author.username }}</small>
+        <small>{{ question.group.title }} · {{ question.author.username }}</small>
     </article>
 
     <div class="actions">
@@ -33,7 +33,7 @@
             <!-- 头部：回答者名字（放在最上面） -->
             <div style="margin-bottom: 10px;">
                 <span style="font-size: 15px; font-weight: 600; color: #cbd5e1;">
-                    {{ answer.author.profile.display_name|default:answer.author.username }}
+                    {{ answer.author.username }}
                 </span>
             </div>
 

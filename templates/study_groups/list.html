@@ -31,7 +31,7 @@
                     <div class="list-title">{{ group.title }}</div>
                     <div class="list-meta">
                         {{ group.member_count }}/{{ group.max_num }} 人 · 组长
-                        {% if group.creator %}{{ group.creator.profile.display_name|default:group.creator.username }}{% else %}未知{% endif %}
+                        {% if group.creator %}{{ group.creator.username }}{% else %}未知{% endif %}
                         · {{ group.get_status_display }}
                     </div>
                 </div>
