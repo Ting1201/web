@@ -11,7 +11,6 @@ class RegistrationTests(TestCase):
             reverse("accounts:register"),
             {
                 "username": "student1",
-                "display_name": "学生一",
                 "phone": "13800138000",
                 "password1": "StrongPass123",
                 "password2": "StrongPass123",
@@ -20,7 +19,7 @@ class RegistrationTests(TestCase):
         self.assertRedirects(response, reverse("accounts:login"))
         user = User.objects.get(username="student1")
         self.assertEqual(user.profile.role, UserProfile.Role.STUDENT)
-        self.assertEqual(user.profile.display_name, "学生一")
+        self.assertEqual(user.profile.display_name, "student1")
         self.assertEqual(user.profile.phone, "13800138000")
 
     def test_duplicate_phone_rejected(self):
@@ -31,7 +30,6 @@ class RegistrationTests(TestCase):
             reverse("accounts:register"),
             {
                 "username": "second",
-                "display_name": "学生二",
                 "phone": "13800138000",
                 "password1": "StrongPass123",
                 "password2": "StrongPass123",
@@ -46,7 +44,6 @@ class RegistrationTests(TestCase):
             reverse("accounts:register"),
             {
                 "username": "student3",
-                "display_name": "学生三",
                 "phone": "13900139000",
                 "password1": "StrongPass123",
                 "password2": "AnotherPass456",

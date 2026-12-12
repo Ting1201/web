@@ -70,8 +70,7 @@ def question_detail(request, pk):
         {
             "question": question,
             "answers": answers,
-            "can_answer": is_group_member(request.user, question.group)
-            and question.status == Question.Status.PENDING,
+            "can_answer": is_group_member(request.user, question.group),
             "can_accept": can_accept_answer(request.user, question),
         },
     )
