@@ -74,8 +74,7 @@ def question_detail(request, pk):
             # 将点赞过的回答 ID 列表传递给模板
             "liked_answer_ids": liked_answer_ids,
             "answers": answers,
-            "can_answer": is_group_member(request.user, question.group)
-            and question.status == Question.Status.PENDING,
+            "can_answer": is_group_member(request.user, question.group),
             "can_accept": can_accept_answer(request.user, question),
         },
     )

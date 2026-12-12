@@ -17,13 +17,10 @@ from .models import Answer, AnswerLike
 
 @login_required
 def answer_create(request, question_pk):
-    """提交回答，只有对应小组成员可以回答待解决问题。"""
+    """提交回答，只有对应小组成员可以追加回答。"""
     question = get_object_or_404(Question, pk=question_pk)
     if not is_group_member(request.user, question.group):
         raise PermissionDenied
-    if question.status != Question.Status.PENDING:
-        messages.error(request, "该问题已解决，不能继续回答。")
-        return redirect("questions:detail", pk=question.pk)
     form = AnswerForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         answer = form.save(commit=False)

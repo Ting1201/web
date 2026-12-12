@@ -19,9 +19,8 @@
     </form>
 
     <div class="topbar-right">
-        <span class="notice" title="通知">🔔</span>
-        <span class="avatar">{{ user.profile.display_name|default:user.username|slice:":1" }}</span>
-        <span class="user-name">{{ user.profile.display_name|default:user.username }}</span>
+        <span class="avatar">{{user.username|slice:":1" }}</span>
+        <span class="user-name">{{user.username }}</span>
         <form method="post" action="{% url 'accounts:logout' %}">
             {% csrf_token %}
             <button class="text-button" type="submit">退出</button>

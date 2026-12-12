@@ -27,7 +27,7 @@ def register(request):
 
 
 def login_view(request):
-    """支持用户名、邮箱或手机号登录，并安全处理 next 参数。"""
+    """支持用户名或手机号登录，并安全处理 next 参数。"""
     if request.user.is_authenticated:
         return redirect("home")
 

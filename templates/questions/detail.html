@@ -16,7 +16,7 @@
             <a class="button danger" href="{% url 'questions:delete' question.pk %}">删除</a>
         {% endif %}
         {% if can_answer %}
-            <a class="button" href="{% url 'answers:create' question.pk %}">提交回答</a>
+            <a class="button" href="{% url 'answers:create' question.pk %}">{% if question.status == 'resolved' %}追加回答{% else %}提交回答{% endif %}</a>
         {% endif %}
     </div>
 

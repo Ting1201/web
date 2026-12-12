@@ -32,7 +32,6 @@ button:hover, .button:hover { background: #2e6ce8; }
 .text-button { background: transparent; color: var(--muted); padding: 6px 8px; }
 .text-button:hover { background: transparent; color: var(--text); }
 
-/* 应用页：D2-D6 深色设计 */
 .app-page { min-width: 1440px; background: var(--navy); color: var(--text); }
 .topbar { position: sticky; top: 0; z-index: 20; height: 68px; padding: 0 40px; display: flex; align-items: center; background: var(--navy-top); border-bottom: 1px solid var(--line); }
 .topbar-left { display: flex; align-items: center; height: 100%; }

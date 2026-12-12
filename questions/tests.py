@@ -73,7 +73,7 @@ class QuestionPermissionTests(TestCase):
         self.assertEqual(self.question.status, Question.Status.RESOLVED)
         self.assertTrue(answer.is_accepted)
 
-    def test_resolved_question_cannot_be_accepted_again_or_answered(self):
+    def test_resolved_question_cannot_be_reaccepted_but_member_can_append(self):
         answer = Answer.objects.create(
             question=self.question,
             author=self.member,
@@ -94,7 +94,9 @@ class QuestionPermissionTests(TestCase):
             {"content": "解决后继续回答"},
         )
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(self.question.answers.count(), 1)
+        self.assertEqual(self.question.answers.count(), 2)
+        appended = self.question.answers.exclude(pk=answer.pk).first()
+        self.assertFalse(appended.is_accepted)
 
     def test_accepted_answer_cannot_be_deleted(self):
         answer = Answer.objects.create(

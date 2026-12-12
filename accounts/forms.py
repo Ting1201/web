@@ -14,18 +14,11 @@ from .models import UserProfile
 class RegisterForm(UserCreationForm):
     """学生注册表单。"""
 
-    display_name = forms.CharField(label="显示名称", max_length=50)
     phone = forms.CharField(label="手机号", max_length=20)
 
     class Meta(UserCreationForm.Meta):
         model = User
-        fields = ("username", "display_name", "phone")
-
-    def clean_display_name(self):
-        display_name = self.cleaned_data["display_name"].strip()
-        if not display_name:
-            raise forms.ValidationError("请输入显示名称。")
-        return display_name
+        fields = ("username", "phone")
 
     def clean_phone(self):
         phone = re.sub(r"\s+", "", self.cleaned_data["phone"])
@@ -39,16 +32,16 @@ class RegisterForm(UserCreationForm):
         user = super().save(commit=commit)
         if commit:
             # UserProfile 由 accounts.signals 自动创建。
-            user.profile.display_name = self.cleaned_data["display_name"]
+            user.profile.display_name = user.username
             user.profile.phone = self.cleaned_data["phone"]
             user.profile.save(update_fields=["display_name", "phone"])
         return user
 
 
 class LoginForm(forms.Form):
-    """支持用户名、邮箱或手机号登录。"""
+    """支持用户名或手机号登录。"""
 
-    identifier = forms.CharField(label="手机号 / 邮箱", max_length=254)
+    identifier = forms.CharField(label="用户名 / 手机号", max_length=150)
     password = forms.CharField(label="密码", strip=False, widget=forms.PasswordInput)
 
     def __init__(self, request=None, *args, **kwargs):
@@ -66,7 +59,6 @@ class LoginForm(forms.Form):
         user = (
             User.objects.filter(
                 Q(username__iexact=identifier)
-                | Q(email__iexact=identifier)
                 | Q(profile__phone=identifier)
             )
             .select_related("profile")
