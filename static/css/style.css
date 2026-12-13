@@ -32,6 +32,7 @@ button:hover, .button:hover { background: #2e6ce8; }
 .text-button { background: transparent; color: var(--muted); padding: 6px 8px; }
 .text-button:hover { background: transparent; color: var(--text); }
 
+/* 应用页：D2-D6 深色设计 */
 .app-page { min-width: 1440px; background: var(--navy); color: var(--text); }
 .topbar { position: sticky; top: 0; z-index: 20; height: 68px; padding: 0 40px; display: flex; align-items: center; background: var(--navy-top); border-bottom: 1px solid var(--line); }
 .topbar-left { display: flex; align-items: center; height: 100%; }
@@ -56,6 +57,22 @@ button:hover, .button:hover { background: #2e6ce8; }
 .page-heading h1 { margin: 0 0 8px; font-size: 30px; line-height: 1.2; font-weight: 700; color: var(--text); }
 .page-heading p { margin: 0; color: var(--muted); font-size: 14px; }
 .actions { display: flex; align-items: center; gap: 12px; }
+
+/* 小组详情页操作区：纵向排列，左对齐，按钮统一高度 */
+.detail-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; margin: 18px 0 20px; }
+.actions-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.actions-row form { margin: 0; }
+/* 锚点跳转时给固定顶栏留出空间 */
+#leader-manage { scroll-margin-top: 88px; }
+.detail-actions .button,
+.detail-actions button { height: 38px; padding: 0 18px; }
+.join-form { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 560px; }
+.join-form-head { display: flex; flex-direction: column; gap: 4px; }
+.join-form-head .list-meta { margin-top: 0; }
+.join-form textarea { width: 100%; height: 74px; padding: 10px 12px; border-radius: 8px; border: 1px solid #2a3c58; background: var(--panel-2); color: var(--text); font-family: inherit; font-size: 14px; line-height: 1.5; resize: vertical; }
+.join-form textarea::placeholder { color: var(--faint); }
+.join-form textarea:focus { outline: none; border-color: var(--blue); }
+.join-form .button { align-self: flex-start; }
 .hero, .card, .panel, .form-card, .side-card, .search-form, .stat-card, .group-card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
 .hero, .card, .panel, .search-form { padding: 20px; margin-bottom: 16px; }
 .card h2, .panel h2 { color: var(--text); }
@@ -110,6 +127,21 @@ input:focus, textarea:focus, select:focus { border-color: var(--blue); box-shado
 .button.secondary { background: transparent; color: var(--muted); border: 1px solid #2a3c58; }
 .button.secondary:hover { background: #14243b; }
 .button.danger { background: var(--danger); }
+
+/* 组长管理：左右两栏，右侧操作区固定宽度，保证按钮纵向对齐 */
+.manage-row { display: grid; grid-template-columns: 1fr 260px; align-items: center; gap: 20px; padding: 14px 0; border-bottom: 1px solid #233955; }
+.manage-row:last-child { border-bottom: 0; }
+.manage-row form { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: 0; }
+.manage-row select { flex: 1 1 auto; min-width: 0; height: 38px; }
+.manage-row .button { flex: 0 0 auto; height: 38px; padding: 0 18px; white-space: nowrap; }
+
+/* 组长管理弹窗 */
+.manage-dialog { width: 660px; max-width: 92vw; padding: 22px 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--text); }
+.manage-dialog::backdrop { background: rgba(6, 12, 22, .72); }
+.manage-dialog-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.manage-dialog-head h3 { margin: 0; }
+.manage-dialog > .list-meta { margin: 0 0 10px; }
+.manage-dialog .manage-row:last-child { border-bottom: 0; }
 .app-page > .messages { width: 1360px; margin: 16px 40px 0; color: var(--text); }
 .app-page > .messages .message { padding: 10px 14px; margin-bottom: 8px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line); }
 .app-page > .messages .message.success { border-color: rgba(62, 207, 160, .55); }
