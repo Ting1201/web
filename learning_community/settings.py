@@ -138,6 +138,12 @@ LOGOUT_REDIRECT_URL = "accounts:login"
 # 本地开发模式下密码重置验证码的有效期。
 PASSWORD_RESET_CODE_TTL_SECONDS = 300
 
+# 密码重置安全策略：发送频率限制与错误尝试次数限制。
+PASSWORD_RESET_RESEND_COOLDOWN_SECONDS = 60   # 同一手机号两次发送的最小间隔
+PASSWORD_RESET_SEND_WINDOW_SECONDS = 3600     # 发送次数统计窗口
+PASSWORD_RESET_MAX_SENDS_PER_WINDOW = 5       # 窗口内最多发送次数
+PASSWORD_RESET_MAX_VERIFY_ATTEMPTS = 5        # 单个验证码最多校验失败次数
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
