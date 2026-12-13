@@ -4,6 +4,12 @@
 
 {% block body %}
 <div class="auth-shell">
+    <!-- 认证页没有顶部导航栏，这里放一个浮动按钮，保证登录 / 注册页也能切换主题 -->
+    <button type="button" class="theme-toggle auth-theme-toggle" data-theme-toggle
+            aria-label="切换到日间模式" aria-pressed="false" title="切换到日间模式">
+        <i class="fa-solid fa-sun theme-icon-sun" aria-hidden="true"></i>
+        <i class="fa-solid fa-moon theme-icon-moon" aria-hidden="true"></i>
+    </button>
     <aside class="auth-brand">
         <div class="auth-brand-top">
             <div class="brand-mark">L</div>

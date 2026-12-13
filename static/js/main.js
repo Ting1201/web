@@ -174,3 +174,101 @@ document.addEventListener('DOMContentLoaded', () => {
         init();
     }
 })();
+
+/* =====================================================================
+ * 全站日间 / 夜间主题切换
+ * ---------------------------------------------------------------------
+ * - 主题值保存在 localStorage，键名与 base.html 中的阻塞式内联脚本一致；
+ * - 只切换 <html data-theme>，具体配色全部交给 style.css 的主题令牌；
+ * - 存储不可用（隐私模式等）时降级为"本次会话内可切换、刷新后回到默认"，
+ *   不抛异常、不影响页面其它功能。
+ * ===================================================================== */
+(function () {
+    var THEME_KEY = 'theme';
+    var DARK = 'dark';
+    var LIGHT = 'light';
+    var root = document.documentElement;
+
+    function readStoredTheme() {
+        try {
+            var value = window.localStorage.getItem(THEME_KEY);
+            return value === LIGHT || value === DARK ? value : null;
+        } catch (error) {
+            return null;
+        }
+    }
+
+    function writeStoredTheme(theme) {
+        try {
+            window.localStorage.setItem(THEME_KEY, theme);
+        } catch (error) {
+            /* 存储不可用时静默降级 */
+        }
+    }
+
+    function currentTheme() {
+        // 与 base.html 的默认主题保持一致：属性缺失时按日间处理
+        return root.getAttribute('data-theme') === DARK ? DARK : LIGHT;
+    }
+
+    // 图标由 CSS 依据 [data-theme] 直接切换（太阳 / 月亮），
+    // 这里只同步无障碍与提示文案，避免刷新时出现图标闪动。
+    function syncButtons(theme) {
+        var buttons = document.querySelectorAll('[data-theme-toggle]');
+        var goingToLight = theme === DARK;
+        var label = goingToLight ? '切换到日间模式' : '切换到夜间模式';
+        for (var i = 0; i < buttons.length; i += 1) {
+            var button = buttons[i];
+            button.setAttribute('aria-label', label);
+            button.setAttribute('title', label);
+            button.setAttribute('aria-pressed', theme === LIGHT ? 'true' : 'false');
+        }
+    }
+
+    function applyTheme(theme) {
+        root.setAttribute('data-theme', theme);
+        // 同步原生控件配色（下拉、滚动条、日期选择器）
+        root.style.colorScheme = theme;
+        syncButtons(theme);
+    }
+
+    function toggleTheme() {
+        var next = currentTheme() === DARK ? LIGHT : DARK;
+        applyTheme(next);
+        writeStoredTheme(next);
+    }
+
+    function bind() {
+        var buttons = document.querySelectorAll('[data-theme-toggle]');
+        for (var i = 0; i < buttons.length; i += 1) {
+            var button = buttons[i];
+            if (button.dataset.themeBound === '1') {
+                continue;
+            }
+            button.dataset.themeBound = '1';
+            button.addEventListener('click', function (event) {
+                event.preventDefault();
+                toggleTheme();
+            });
+        }
+        // 多标签页之间保持一致
+        window.addEventListener('storage', function (event) {
+            if (event.key !== THEME_KEY) {
+                return;
+            }
+            var stored = readStoredTheme();
+            if (stored) {
+                applyTheme(stored);
+            }
+        });
+        // 首屏内联脚本已设置过一次，这里只负责同步按钮状态。
+        var stored = readStoredTheme();
+        applyTheme(stored || currentTheme());
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bind, { once: true });
+    } else {
+        bind();
+    }
+})();

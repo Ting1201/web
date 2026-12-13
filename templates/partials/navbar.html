@@ -19,6 +19,11 @@
     </form>
 
     <div class="topbar-right">
+        <button type="button" class="theme-toggle" data-theme-toggle
+                aria-label="切换到日间模式" aria-pressed="false" title="切换到日间模式">
+            <i class="fa-solid fa-sun theme-icon-sun" aria-hidden="true"></i>
+            <i class="fa-solid fa-moon theme-icon-moon" aria-hidden="true"></i>
+        </button>
         <span class="avatar">{{user.username|slice:":1" }}</span>
         <span class="user-name">{{user.username }}</span>
         <form method="post" action="{% url 'accounts:logout' %}">
