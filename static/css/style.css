@@ -78,7 +78,7 @@ button:hover, .button:hover { background: #2e6ce8; }
 .badge.muted { background: #1a2d47; color: var(--muted); }
 .icon-block { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 10px; background: var(--panel-3); color: var(--blue-soft); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
 
-.search-form { display: flex; align-items: center; gap: 16px; padding: 12px; min-height: 62px; margin-bottom: 18px; background: var(--navy-top); }
+.search-form { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 12px; min-height: 62px; margin-bottom: 18px; background: var(--navy-top); }
 .search-form .field { flex: 1; min-width: 0; margin: 0; }
 .search-form .field + .field { flex: 0 0 190px; }
 .search-form button { flex: 0 0 auto; height: 36px; }
@@ -159,6 +159,18 @@ input:focus, textarea:focus, select:focus { border-color: var(--blue); box-shado
 .table th, .table td { padding: 12px; border-bottom: 1px solid var(--line); text-align: left; }
 .form-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
 .answer.accepted { border: 2px solid var(--success); }
+
+/* 问题列表分页 */
+.pagination { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.page-link { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-3); color: var(--muted); font-size: 13px; text-decoration: none; }
+.page-link:hover { background: var(--panel); color: var(--text); }
+.page-link.current { background: var(--blue); border-color: var(--blue); color: #fff; }
+.page-link.disabled { opacity: .45; cursor: default; }
+
+/* 问题列表空结果 */
+.empty-state { padding: 28px 20px; text-align: center; }
+.empty-state h3 { margin: 0 0 8px; font-size: 16px; color: var(--text); }
+.empty-state .list-meta { margin: 0 0 14px; }
 
 @media (max-width: 1440px) {
     .app-page { min-width: 0; }
