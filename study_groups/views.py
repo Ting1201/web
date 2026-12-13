@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db.models import Q, Count
 
-from .models import StudyGroup, Category, GroupApply, GroupMember
+from .models import StudyGroup, GroupApply, GroupMember
 from .forms import GroupForm, ApplyMessageForm
 
 @login_required
@@ -26,7 +26,6 @@ def group_list(request):
 
     context = {
         "groups": groups,
-        "categories": Category.objects.all(),
         "total_count": StudyGroup.objects.count(),
         "joined_count": len(set(joined_ids)),
         "query": keyword,
