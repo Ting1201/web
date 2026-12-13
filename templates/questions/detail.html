@@ -37,13 +37,13 @@
 
             <!-- 头部：回答者名字（放在最上面） -->
             <div style="margin-bottom: 10px;">
-                <span style="font-size: 15px; font-weight: 600; color: #cbd5e1;">
+                <span style="font-size: 15px; font-weight: 600; color: var(--text-color);">
                     {{ answer.author.username }}
                 </span>
             </div>
 
             <!-- 中间：回答的具体内容 -->
-            <div style="font-size: 14px; color: #e2e8f0; line-height: 1.6; margin-bottom: 15px;">
+            <div style="font-size: 14px; color: var(--text-color); line-height: 1.6; margin-bottom: 15px;">
                 <p style="margin: 0;">{{ answer.content|linebreaksbr }}</p>
             </div>
             <!-- 底部：爱心点赞和采纳按钮 (靠右下角对齐) -->
@@ -56,11 +56,11 @@
 
                         <!-- 判断当前用户是否点过赞：点过显示红心，没点过显示灰心 -->
                         <i class="{% if answer.id in liked_answer_ids %}fa-solid fa-heart{% else %}fa-regular fa-heart{% endif %}"
-                            style="color: {% if answer.id in liked_answer_ids %}red{% else %}gray{% endif %}; font-size: 1.2rem;">
+                            style="color: {% if answer.id in liked_answer_ids %}red{% else %}var(--faint){% endif %}; font-size: 1.2rem;">
                         </i>
 
                         <!-- 显示当前回答的点赞数 -->
-                        <span style="font-size: 14px; color: #666;">
+                        <span style="font-size: 14px; color: var(--secondary-text);">
                             {{ answer.like_count }}
                         </span>
 

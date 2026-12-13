@@ -1,12 +1,32 @@
 {% load static %}
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--
+        主题预设脚本：必须放在样式表之前同步执行。
+        作用是在首次绘制前把 localStorage 中的主题写到 <html data-theme> 上，
+        避免刷新时先渲染默认主题再切换造成的闪白 / 闪黑（FOUC）。
+    -->
+    <script>
+        (function () {
+            var theme = 'light';
+            try {
+                var stored = window.localStorage.getItem('theme');
+                if (stored === 'light' || stored === 'dark') {
+                    theme = stored;
+                }
+            } catch (error) {
+                /* 存储不可用时使用默认主题 */
+            }
+            document.documentElement.setAttribute('data-theme', theme);
+            document.documentElement.style.colorScheme = theme;
+        })();
+    </script>
     <title>{% block title %}学习社群与协作互助系统{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
-    <!-- 引入 FontAwesome 图标库，用于点赞爱心等图标显示 -->
+    <!-- 引入 FontAwesome 图标库，用于点赞爱心、主题切换等图标显示 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     {% block extra_css %}{% endblock %}
 </head>
