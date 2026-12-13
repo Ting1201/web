@@ -188,7 +188,7 @@ def _student_activity_ranking(group_id):
         {
             "type": "student",
             "id": member.user_id,
-            "name": member.user.profile.display_name or member.user.get_username(),
+            "name": member.user.get_username(),
             "question_count": member.question_count,
             "answer_count": member.answer_count,
             "total_count": member.total_count,
