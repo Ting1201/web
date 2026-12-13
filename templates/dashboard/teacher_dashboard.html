@@ -1,29 +1,401 @@
+
 {% extends "base.html" %}
 
 {% block title %}教师数据看板 | 学习互助系统{% endblock %}
 
 {% block content %}
-    <h1>教师数据看板</h1>
-    <section class="card">
-        <h2>未解决问题</h2>
-        <p class="stat">{{ unresolved_count }}</p>
+<div class="teacher-dashboard">
+
+    <!-- 页面标题 -->
+    <header class="dashboard-header">
+        <div>
+            <span class="dashboard-eyebrow">TEACHING ANALYTICS</span>
+            <h1>教师数据看板</h1>
+            <p>实时了解学生学习情况，发现学习难点，及时开展教学辅导。</p>
+        </div>
+        <div class="dashboard-header-tag">
+            <span class="status-dot"></span>
+            教学数据总览
+        </div>
+    </header>
+
+    <!-- 筛选工具栏 -->
+    <section class="dashboard-toolbar">
+        <div class="toolbar-heading">
+            <div class="toolbar-icon">⌕</div>
+            <div>
+                <h2>数据筛选</h2>
+                <p>选择学习小组，查看对应范围的数据</p>
+            </div>
+        </div>
+
+        <form method="get" class="dashboard-filter" data-dashboard-filter>
+            <div class="dashboard-filter-field">
+                <label for="group">学习小组</label>
+                <select name="group" id="group">
+                    <option value="">全部学习小组</option>
+                    {% for group in groups %}
+                        <option value="{{ group.pk }}"
+                            {% if selected_group_id == group.pk|stringformat:"s" %}selected{% endif %}>
+                            {{ group.title }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="dashboard-actions">
+                <button type="submit" class="dashboard-btn dashboard-btn-primary">
+                    筛选数据
+                </button>
+                <a class="dashboard-btn dashboard-btn-light"
+                   href="{% url 'dashboard:teacher' %}" data-dashboard-reset>
+                    重置
+                </a>
+                <button type="submit" name="export" value="csv"
+                        class="dashboard-btn dashboard-btn-export">
+                    ↓ 导出 CSV
+                </button>
+            </div>
+        </form>
     </section>
-    <h2>回答数 Top 5 高频困难问题</h2>
-    <table class="table">
-        <thead>
-            <tr><th>问题</th><th>小组</th><th>回答数</th></tr>
-        </thead>
-        <tbody>
-            {% for question in top_five %}
-                <tr>
-                    <td><a href="{% url 'questions:detail' question.pk %}">{{ question.title }}</a></td>
-                    <td>{{ question.group.title }}</td>
-                    <td>{{ question.answer_count }}</td>
-                </tr>
-            {% empty %}
-                <tr><td colspan="3">暂无未解决问题。</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    {# TODO: 增加班级筛选、知识点统计图、CSV 导出。 #}
+
+    <!-- 核心指标 -->
+    <section class="dashboard-overview">
+        <div class="dashboard-section-heading">
+            <div>
+                <span class="dashboard-eyebrow">CORE INDICATORS</span>
+                <h2>核心数据指标</h2>
+            </div>
+            <span class="dashboard-update-label">当前筛选范围</span>
+        </div>
+
+        <div class="dashboard-stats-grid">
+            <div class="dashboard-stat-card">
+                <div class="stat-card-content">
+                    <span class="stat-card-label">待解决问题</span>
+                    <div class="stat-card-number">{{ unresolved_count }}</div>
+                    <span class="stat-card-description">需要教师关注的问题</span>
+                </div>
+                <div class="stat-card-icon">!</div>
+            </div>
+
+            <div class="dashboard-stat-card">
+                <div class="stat-card-content">
+                    <span class="stat-card-label">本周新增问题</span>
+                    <div class="stat-card-number">{{ weekly_new_count }}</div>
+                    <span class="stat-card-description">本周一至今天新发布的问题</span>
+                </div>
+                <div class="stat-card-icon">新</div>
+            </div>
+
+            <div class="dashboard-stat-card">
+                <div class="stat-card-content">
+                    <span class="stat-card-label">累计回答数量</span>
+                    <div class="stat-card-number">{{ total_answer_count }}</div>
+                    <span class="stat-card-description">当前范围内全部问题的回答</span>
+                </div>
+                <div class="stat-card-icon">答</div>
+            </div>
+
+            <div class="dashboard-stat-card">
+                <div class="stat-card-content">
+                    <span class="stat-card-label">问题解决率</span>
+                    <div class="stat-card-number">{{ resolution_rate|floatformat:1 }}%</div>
+                    <span class="stat-card-description">已解决 ÷ 全部问题</span>
+                </div>
+                <div class="stat-card-icon">%</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 数据分析区域 -->
+    <section class="dashboard-analysis">
+        <div class="dashboard-section-heading">
+            <div>
+                <span class="dashboard-eyebrow">LEARNING ANALYSIS</span>
+                <h2>学习情况分析</h2>
+            </div>
+        </div>
+
+        <!-- 第一行：活跃度排名 40% + 问题互动热度 60% -->
+        <div class="dashboard-analysis-grid dashboard-analysis-row-primary">
+
+            <!-- 活跃度排名 -->
+            <div class="dashboard-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>
+                            {% if activity_mode == "student" %}
+                                组内学生活跃度排名
+                            {% else %}
+                                学习小组活跃度排名
+                            {% endif %}
+                        </h3>
+                        <p>
+                            {% if activity_mode == "student" %}
+                                按当前小组有效学生的提问与回答数量统计
+                            {% else %}
+                                按各学习小组的提问与回答数量统计
+                            {% endif %}
+                        </p>
+                    </div>
+                    <span class="panel-tag">活动量排行</span>
+                </div>
+
+                {% if activity_rank %}
+                    <div class="activity-list">
+                        {% for item in activity_rank %}
+                            <article class="activity-card">
+                                <div class="activity-card-top">
+                                    <span class="activity-rank">{{ forloop.counter }}</span>
+                                    <span class="activity-name" title="{{ item.name }}">
+                                        {{ item.name }}
+                                    </span>
+                                    <span class="activity-total">
+                                        <b>{{ item.total_count }}</b> 活动量
+                                    </span>
+                                </div>
+                                <div class="activity-card-bottom">
+                                    <span class="activity-metrics">
+                                        <span class="activity-metric">
+                                            <b>{{ item.question_count }}</b> 提问
+                                        </span>
+                                        <span class="activity-metric">
+                                            <b>{{ item.answer_count }}</b> 回答
+                                        </span>
+                                    </span>
+                                    <span class="activity-bar" aria-hidden="true">
+                                        <span class="activity-bar-fill"
+                                              style="width: {% widthratio item.total_count activity_rank.0.total_count 100 %}%"></span>
+                                    </span>
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="dashboard-empty">
+                        <span class="empty-symbol">—</span>
+                        <p>当前筛选范围暂无活跃度数据</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- 问题互动热度 -->
+            <div class="dashboard-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>问题互动热度</h3>
+                        <p>按回答点赞数、回答数与发布时间排序</p>
+                    </div>
+                    <span class="panel-tag">TOP 10</span>
+                </div>
+
+                {% if hot_questions %}
+                    <div class="hot-list">
+                        {% for question in hot_questions %}
+                            <div class="hot-item">
+                                <span class="hot-rank">{{ forloop.counter }}</span>
+                                <div class="hot-main">
+                                    <a class="hot-title"
+                                       href="{% url 'questions:detail' question.pk %}"
+                                       title="{{ question.title }}">
+                                        {{ question.title }}
+                                    </a>
+                                    <span class="hot-meta"
+                                          title="{{ question.group.title }}">
+                                        {{ question.group.title }}
+                                    </span>
+                                </div>
+                                <div class="hot-metrics">
+                                    <span class="hot-metric">
+                                        <b>{{ question.answer_like_count }}</b> 点赞
+                                    </span>
+                                    <span class="hot-metric">
+                                        <b>{{ question.answer_count }}</b> 回答
+                                    </span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="dashboard-empty">
+                        <span class="empty-symbol">—</span>
+                        <p>当前筛选范围暂无问题互动数据</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 第二行：知识点分布 40% + 未解决问题排名 60% -->
+        <div class="dashboard-analysis-grid dashboard-analysis-row-secondary">
+
+            <!-- 知识点困难分布 -->
+            <div class="dashboard-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>知识点困难分布</h3>
+                        <p>学生待解决问题涉及的知识点</p>
+                    </div>
+                    <span class="panel-tag">TOP 10</span>
+                </div>
+
+                {% if knowledge_stats %}
+                    <div class="knowledge-chart" role="list"
+                         aria-label="按知识点统计的未解决问题数量">
+                        {% for item in knowledge_stats %}
+                            <div class="knowledge-row" role="listitem">
+                                <div class="knowledge-info">
+                                    <span class="knowledge-name">
+                                        {{ item.knowledge_point }}
+                                    </span>
+                                    <strong class="knowledge-count">
+                                        {{ item.question_count }}
+                                    </strong>
+                                </div>
+                                <div class="knowledge-bar-track">
+                                    <div class="knowledge-bar"
+                                         style="width: {{ item.bar_width }}%">
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="dashboard-empty">
+                        <span class="empty-symbol">—</span>
+                        <p>当前范围暂无知识点统计数据</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- 未解决问题人气排行 -->
+            <div class="dashboard-panel dashboard-ranking-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>未解决问题人气 Top 5</h3>
+                        <p>按回答点赞总数和回答数量综合排序</p>
+                    </div>
+                    <span class="panel-tag">TOP 5</span>
+                </div>
+
+                <div class="table-wrapper dashboard-table-wrapper">
+                    <table class="table dashboard-table">
+                        <thead>
+                            <tr>
+                                <th>问题信息</th>
+                                <th>所属小组</th>
+                                <th>知识点</th>
+                                <th>回答数</th>
+                                <th>回答点赞</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for question in top_five %}
+                                <tr>
+                                    <td class="question-cell">
+                                        <a href="{% url 'questions:detail' question.pk %}">
+                                            {{ question.title }}
+                                        </a>
+                                    </td>
+                                    <td>{{ question.group.title }}</td>
+                                    <td>
+                                        <span class="knowledge-tag">
+                                            {{ question.knowledge_point|default:"未填写" }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="answer-number">
+                                            {{ question.answer_count }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="answer-number">
+                                            {{ question.answer_like_count }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="5">
+                                        <div class="dashboard-empty">
+                                            <span class="empty-symbol">—</span>
+                                            <p>暂无未解决问题。</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 超过 24 小时未回答提醒：分析区下方全宽 -->
+    <section class="dashboard-reminders dashboard-panel" aria-labelledby="overdue-heading">
+        <div class="panel-heading">
+            <div>
+                <h3 id="overdue-heading">超时未回答提醒</h3>
+                <p>待解决且尚无任何回答，并且提问时间已超过 24 小时</p>
+            </div>
+            <span class="overdue-count">{{ overdue_count }} 条待关注</span>
+        </div>
+
+        {% if overdue_questions %}
+            <div class="overdue-list">
+                {% for question in overdue_questions %}
+                    <article class="overdue-card">
+                        <div class="overdue-card-top">
+                            <span class="overdue-flag">待处理</span>
+                            <h4 class="overdue-question-title"
+                                title="{{ question.title }}">{{ question.title }}</h4>
+                        </div>
+                        <div class="overdue-card-meta">
+                            <span class="overdue-meta-row">
+                                <span class="overdue-meta-label">所属小组</span>
+                                <span class="overdue-meta-value">{{ question.group.title }}</span>
+                            </span>
+                            <span class="overdue-meta-row">
+                                <span class="overdue-meta-label">知识点</span>
+                                <span class="overdue-meta-value">
+                                    {{ question.knowledge_point|default:"未填写" }}
+                                </span>
+                            </span>
+                            <span class="overdue-meta-row">
+                                <span class="overdue-meta-label">提问者</span>
+                                <span class="overdue-meta-value">
+                                    {{ question.author.get_username }}
+                                </span>
+                            </span>
+                        </div>
+                        <div class="overdue-card-foot">
+                            <span class="overdue-time">
+                                提问于 {{ question.created_at|date:"Y-m-d H:i" }}
+                            </span>
+                            <a class="overdue-detail"
+                               href="{% url 'questions:detail' question.pk %}">
+                                查看问题详情 →
+                            </a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+            {% if overdue_count > 10 %}
+                <p class="overdue-more">还有 {{ overdue_count|add:"-10" }} 条超时问题未显示，请通过问题列表查看。</p>
+            {% endif %}
+        {% else %}
+            <div class="dashboard-empty overdue-empty">
+                <span class="empty-symbol">✓</span>
+                <p>当前筛选范围内没有超过 24 小时仍未回答的问题。</p>
+            </div>
+        {% endif %}
+    </section>
+
+    <footer class="dashboard-footer">
+        学习社群与协作互助系统
+        <span>·</span>
+        教师数据分析中心
+    </footer>
+
+</div>
 {% endblock %}
