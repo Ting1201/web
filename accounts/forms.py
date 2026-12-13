@@ -32,16 +32,15 @@ class RegisterForm(UserCreationForm):
         user = super().save(commit=commit)
         if commit:
             # UserProfile 由 accounts.signals 自动创建。
-            user.profile.display_name = user.username
             user.profile.phone = self.cleaned_data["phone"]
-            user.profile.save(update_fields=["display_name", "phone"])
+            user.profile.save(update_fields=["phone"])
         return user
 
 
 class LoginForm(forms.Form):
     """支持用户名或手机号登录。"""
 
-    identifier = forms.CharField(label="用户名 / 手机号", max_length=150)
+    identifier = forms.CharField(label="手机号", max_length=254)
     password = forms.CharField(label="密码", strip=False, widget=forms.PasswordInput)
 
     def __init__(self, request=None, *args, **kwargs):

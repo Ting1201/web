@@ -6,7 +6,7 @@ from django.db.models import Q, Count
 from django.http import HttpResponseRedirect
 from django.urls import reverse
 
-from .models import StudyGroup, Category, GroupApply, GroupMember
+from .models import StudyGroup, GroupApply, GroupMember
 from .forms import GroupForm, ApplyMessageForm
 
 @login_required
@@ -29,7 +29,6 @@ def group_list(request):
 
     context = {
         "groups": groups,
-        "categories": Category.objects.all(),
         "total_count": StudyGroup.objects.count(),
         "joined_count": len(set(joined_ids)),
         "query": keyword,

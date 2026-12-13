@@ -95,7 +95,7 @@ button:hover, .button:hover { background: #2e6ce8; }
 .badge.muted { background: #1a2d47; color: var(--muted); }
 .icon-block { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 10px; background: var(--panel-3); color: var(--blue-soft); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
 
-.search-form { display: flex; align-items: center; gap: 16px; padding: 12px; min-height: 62px; margin-bottom: 18px; background: var(--navy-top); }
+.search-form { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 12px; min-height: 62px; margin-bottom: 18px; background: var(--navy-top); }
 .search-form .field { flex: 1; min-width: 0; margin: 0; }
 .search-form .field + .field { flex: 0 0 190px; }
 .search-form button { flex: 0 0 auto; height: 36px; }
@@ -192,6 +192,18 @@ input:focus, textarea:focus, select:focus { border-color: var(--blue); box-shado
 .form-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
 .answer.accepted { border: 2px solid var(--success); }
 
+/* 问题列表分页 */
+.pagination { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.page-link { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-3); color: var(--muted); font-size: 13px; text-decoration: none; }
+.page-link:hover { background: var(--panel); color: var(--text); }
+.page-link.current { background: var(--blue); border-color: var(--blue); color: #fff; }
+.page-link.disabled { opacity: .45; cursor: default; }
+
+/* 问题列表空结果 */
+.empty-state { padding: 28px 20px; text-align: center; }
+.empty-state h3 { margin: 0 0 8px; font-size: 16px; color: var(--text); }
+.empty-state .list-meta { margin: 0 0 14px; }
+
 @media (max-width: 1440px) {
     .app-page { min-width: 0; }
     .page, .app-page > .messages { width: auto; margin-left: 40px; margin-right: 40px; }
@@ -206,4 +218,1275 @@ input:focus, textarea:focus, select:focus { border-color: var(--blue); box-shado
     .global-search { order: 3; width: 100%; margin-top: 12px; }
     .page, .app-page > .messages { margin-left: 20px; margin-right: 20px; }
     .grid, .group-grid, .dashboard-grid, .form-layout { grid-template-columns: 1fr; }
+}
+
+.dashboard-header-tag {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border: 1px solid #dce8fb;
+    border-radius: 30px;
+    background: #edf4ff;
+    color: #3566b5;
+    font-size: 12px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #22a06b;
+}
+
+/* 筛选工具栏 */
+.dashboard-toolbar {
+    margin-bottom: 28px;
+    padding: 20px 22px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    box-shadow: 0 3px 12px rgba(31, 55, 90, 0.035);
+}
+
+.toolbar-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.toolbar-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: #edf4ff;
+    color: #2563eb;
+    font-size: 23px;
+}
+
+.toolbar-heading h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.toolbar-heading p {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.dashboard-filter {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border: 0;
+}
+
+.dashboard-filter-field {
+    width: min(360px, 100%);
+}
+
+.dashboard-filter-field label {
+    display: block;
+    margin-bottom: 7px;
+    color: #53647d;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.dashboard-filter-field select {
+    height: 42px;
+    border: 1px solid #dce3ee;
+    border-radius: 8px;
+    background: #fbfcfe;
+    color: #33445e;
+    font-size: 13px;
+}
+
+.dashboard-filter-field select:focus {
+    outline: none;
+    border-color: #6b9bf0;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.09);
+}
+
+.dashboard-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.dashboard-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 8px 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.dashboard-btn-primary {
+    background: #2563eb;
+    color: #fff;
+}
+
+.dashboard-btn-primary:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+}
+
+.dashboard-btn-light {
+    border-color: #dce3ee;
+    background: #fff;
+    color: #52627a;
+}
+
+.dashboard-btn-light:hover {
+    background: #f4f7fb;
+}
+
+.dashboard-btn-export {
+    border-color: #cfe9dd;
+    background: #effaf4;
+    color: #168354;
+}
+
+.dashboard-btn-export:hover {
+    background: #dcf5e8;
+}
+
+/* 区块标题 */
+.dashboard-section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 14px;
+}
+
+.dashboard-section-heading h2 {
+    margin: 4px 0 0;
+    color: #243650;
+    font-size: 18px;
+    font-weight: 750;
+}
+
+.dashboard-update-label {
+    color: #8290a5;
+    font-size: 12px;
+}
+
+/* 核心指标 */
+.dashboard-overview {
+    margin-bottom: 29px;
+}
+
+.dashboard-stat-card {
+    position: relative;
+    overflow: hidden;
+    min-height: 174px;
+    margin: 0;
+    padding: 23px 25px 0;
+    border: 1px solid #dce8fc;
+    border-radius: 13px;
+    background: linear-gradient(115deg, #ffffff 0%, #f4f8ff 100%);
+    box-shadow: 0 4px 15px rgba(38, 88, 160, 0.055);
+}
+
+.stat-card-content {
+    position: relative;
+    z-index: 1;
+}
+
+.stat-card-label {
+    color: #52647e;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.stat-card-number {
+    margin: 3px 0 0;
+    color: #2563eb;
+    font-size: 47px;
+    line-height: 1.25;
+    font-weight: 800;
+    letter-spacing: -2px;
+}
+
+.stat-card-description {
+    color: #8491a5;
+    font-size: 12px;
+}
+
+.stat-card-icon {
+    position: absolute;
+    top: 23px;
+    right: 27px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 49px;
+    height: 49px;
+    border-radius: 14px;
+    background: #e7f0ff;
+    color: #2563eb;
+    font-size: 25px;
+    font-weight: 750;
+}
+
+.stat-card-bottom {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 19px -25px 0;
+    padding: 10px 25px;
+    border-top: 1px solid #e6edf8;
+    background: rgba(255, 255, 255, 0.55);
+    color: #78879d;
+    font-size: 11px;
+}
+
+/* 分析区域 */
+.dashboard-analysis {
+    margin-bottom: 30px;
+}
+
+/* 分析区两行不对称布局：
+   第一行 = 活跃度 40% / 互动热度 60%；
+   第二行 = 知识点分布 40% / 未解决排名 60%。 */
+.dashboard-analysis-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 18px;
+    margin-bottom: 18px;
+}
+
+.dashboard-analysis-row-primary {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    /* 覆盖 .dashboard-analysis-grid 的 stretch：活跃度跟随内容自然收缩 */
+    align-items: start;
+}
+
+.dashboard-analysis-row-secondary {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    margin-bottom: 0;
+}
+
+.dashboard-panel {
+    min-width: 0;
+    padding: 21px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 3px 12px rgba(31, 55, 90, 0.035);
+}
+
+.panel-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.panel-heading h3 {
+    margin: 0;
+    color: #263952;
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.panel-heading p {
+    margin: 5px 0 0;
+    color: #8995a8;
+    font-size: 11px;
+}
+
+.panel-tag {
+    padding: 5px 9px;
+    border-radius: 6px;
+    background: #edf4ff;
+    color: #3d70bf;
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+/* 知识点分布 */
+.knowledge-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.knowledge-row {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.knowledge-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.knowledge-name {
+    overflow: hidden;
+    color: #50617a;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.knowledge-count {
+    color: #334e78;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.knowledge-bar-track {
+    display: block;
+    width: 100%;
+    height: 8px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #edf1f7;
+}
+
+.knowledge-bar {
+    display: block;
+    height: 100%;
+    min-width: 4px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #4f8df5, #38b8c8);
+    transition: width 0.4s ease;
+}
+
+/* 排行表格 */
+.dashboard-table-wrapper {
+    overflow-x: auto;
+    border: 1px solid #edf0f5;
+    border-radius: 9px;
+}
+
+.dashboard-table {
+    min-width: 560px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 12px;
+}
+
+.dashboard-table th {
+    padding: 13px 12px;
+    border: 0;
+    border-bottom: 1px solid #e8edf5;
+    background: #f7f9fc;
+    color: #74839a;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.dashboard-table td {
+    padding: 14px 12px;
+    border: 0;
+    border-bottom: 1px solid #edf0f5;
+    color: #65748b;
+    vertical-align: middle;
+}
+
+.dashboard-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.dashboard-table tbody tr {
+    transition: background 0.15s ease;
+}
+
+.dashboard-table tbody tr:hover {
+    background: #f7faff;
+}
+
+.dashboard-table .question-cell {
+    min-width: 155px;
+    max-width: 220px;
+    color: #315d9c;
+    font-weight: 650;
+}
+
+.dashboard-table .question-cell a {
+    color: #315d9c;
+}
+
+.dashboard-table .question-cell a:hover {
+    color: #1d4ed8;
+    text-decoration: underline;
+}
+
+.knowledge-tag {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 5px;
+    background: #f0f5fc;
+    color: #58769e;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.answer-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 27px;
+    height: 27px;
+    padding: 0 7px;
+    border-radius: 7px;
+    background: #edf4ff;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+/* 空状态 */
+.dashboard-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 125px;
+    color: #9aa6b7;
+}
+
+.empty-symbol {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #f1f4f8;
+    color: #8996a9;
+    font-size: 20px;
+}
+
+.dashboard-empty p {
+    margin: 9px 0 0;
+    font-size: 12px;
+}
+
+/* 页面底部 */
+.dashboard-footer {
+    padding: 18px 0 5px;
+    border-top: 1px solid #e7ebf2;
+    color: #9aa5b5;
+    font-size: 11px;
+    text-align: center;
+}
+
+.dashboard-footer span {
+    margin: 0 6px;
+}
+
+/* 响应式适配 */
+@media (max-width: 900px) {
+    .dashboard-analysis-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+    .dashboard-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .dashboard-header h1 {
+        font-size: 24px;
+    }
+
+    .dashboard-filter {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .dashboard-filter-field {
+        width: 100%;
+    }
+
+    .dashboard-actions {
+        width: 100%;
+    }
+
+    .dashboard-btn {
+        flex: 1;
+        padding-inline: 10px;
+    }
+
+    .dashboard-toolbar {
+        padding: 16px;
+    }
+
+    .dashboard-panel {
+        padding: 16px;
+    }
+
+    .dashboard-stat-card {
+        padding-inline: 18px;
+    }
+
+    .stat-card-bottom {
+        margin-inline: -18px;
+        padding-inline: 18px;
+    }
+}
+
+
+/* ===== 教师看板：四张核心指标卡 ===== */
+.dashboard-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 18px;
+}
+
+.dashboard-stats-grid .dashboard-stat-card {
+    position: relative;
+    min-width: 0;
+    min-height: 170px;
+    padding: 24px;
+    margin-bottom: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    border: 1px solid #dce8fc;
+    border-radius: 14px;
+    background: linear-gradient(115deg, #ffffff 0%, #f4f8ff 100%);
+    box-shadow: 0 4px 15px rgba(38, 88, 160, 0.055);
+}
+
+.dashboard-stats-grid .stat-card-content {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dashboard-stats-grid .stat-card-label {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.dashboard-stats-grid .stat-card-number {
+    color: var(--blue);
+    font-size: 38px;
+    line-height: 1.2;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
+
+.dashboard-stats-grid .stat-card-description {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.dashboard-stats-grid .stat-card-icon {
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #eff4ff;
+    color: var(--blue);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+@media (max-width: 900px) {
+    .dashboard-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .dashboard-stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* TEACHER DASHBOARD DARK THEME OVERRIDES */
+/* 区块眉标：TEACHING ANALYTICS / CORE INDICATORS / LEARNING ANALYSIS */
+.dashboard-eyebrow {
+    display: inline-block;
+    color: var(--blue-light);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+}
+
+.dashboard-header-tag {
+    border-color: var(--line);
+    background: rgba(63, 125, 251, .12);
+    color: var(--blue-light);
+}
+
+.dashboard-toolbar {
+    background: var(--panel);
+    border-color: var(--line);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, .16);
+}
+
+.toolbar-icon {
+    background: rgba(63, 125, 251, .14);
+    color: var(--blue-light);
+}
+
+.toolbar-heading h2,
+.dashboard-section-heading h2 {
+    color: var(--text);
+}
+
+.dashboard-filter-field label {
+    color: var(--muted);
+}
+
+.dashboard-filter-field select {
+    border-color: var(--line);
+    background: var(--panel-2);
+    color: var(--text);
+}
+
+.dashboard-filter-field select:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(63, 125, 251, .16);
+}
+
+.dashboard-btn-light {
+    border-color: var(--line);
+    background: var(--panel-2);
+    color: var(--muted);
+}
+
+.dashboard-btn-light:hover {
+    background: var(--panel-3);
+    color: var(--text);
+}
+
+.dashboard-btn-export {
+    border-color: rgba(62, 207, 160, .3);
+    background: rgba(62, 207, 160, .12);
+    color: var(--success);
+}
+
+.dashboard-btn-export:hover {
+    background: rgba(62, 207, 160, .2);
+}
+
+.dashboard-update-label {
+    color: var(--faint);
+}
+
+.dashboard-stat-card {
+    border-color: var(--line);
+    background: linear-gradient(115deg, var(--panel) 0%, var(--panel-2) 100%);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, .16);
+}
+
+.stat-card-label {
+    color: var(--muted);
+}
+
+.stat-card-number {
+    color: var(--blue-light);
+}
+
+.stat-card-description {
+    color: var(--faint);
+}
+
+.stat-card-icon {
+    background: rgba(63, 125, 251, .15);
+    color: var(--blue-light);
+}
+
+.stat-card-bottom {
+    border-top-color: var(--line);
+    background: rgba(10, 21, 38, .28);
+    color: var(--muted);
+}
+
+.dashboard-panel {
+    border-color: var(--line);
+    background: var(--panel);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, .16);
+}
+
+.panel-heading h3 {
+    color: var(--text);
+}
+
+.panel-heading p {
+    color: var(--muted);
+}
+
+.panel-tag {
+    background: rgba(63, 125, 251, .14);
+    color: var(--blue-light);
+}
+
+.knowledge-name {
+    color: var(--muted);
+}
+
+.knowledge-count {
+    color: var(--blue-soft);
+}
+
+.knowledge-bar-track {
+    background: var(--panel-3);
+}
+
+.dashboard-table-wrapper {
+    border-color: var(--line);
+}
+
+.dashboard-table th {
+    border-bottom-color: var(--line);
+    background: var(--panel-2);
+    color: var(--muted);
+}
+
+.dashboard-table td {
+    border-bottom-color: var(--line);
+    color: var(--muted);
+}
+
+.dashboard-table tbody tr:hover {
+    background: rgba(63, 125, 251, .08);
+}
+
+.dashboard-table .question-cell,
+.dashboard-table .question-cell a {
+    color: var(--blue-light);
+}
+
+.dashboard-table .question-cell a:hover {
+    color: var(--blue-soft);
+}
+
+.knowledge-tag {
+    background: rgba(63, 125, 251, .13);
+    color: var(--blue-light);
+}
+
+.answer-number {
+    background: rgba(63, 125, 251, .16);
+    color: var(--blue-soft);
+}
+
+.dashboard-empty {
+    color: var(--faint);
+}
+
+.empty-symbol {
+    background: var(--panel-2);
+    color: var(--muted);
+}
+
+.dashboard-footer {
+    border-top-color: var(--line);
+    color: var(--faint);
+}
+
+
+/* CORE INDICATOR CARDS DARK OVERRIDE */
+.dashboard-stats-grid .dashboard-stat-card {
+    border-color: var(--line);
+    background: linear-gradient(115deg, var(--panel) 0%, var(--panel-2) 100%);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, .2);
+}
+
+.dashboard-stats-grid .stat-card-label {
+    color: var(--muted);
+}
+
+.dashboard-stats-grid .stat-card-number {
+    color: var(--blue-light);
+}
+
+.dashboard-stats-grid .stat-card-description {
+    color: var(--faint);
+}
+
+.dashboard-stats-grid .stat-card-icon {
+    background: rgba(63, 125, 251, .15);
+    color: var(--blue-light);
+}
+
+.dashboard-stats-grid .stat-card-bottom {
+    border-top-color: var(--line);
+    background: rgba(10, 21, 38, .28);
+    color: var(--muted);
+}
+
+/* TEACHER DASHBOARD: overdue reminders */
+.dashboard-reminders {
+    margin: 0 0 30px;
+}
+
+.dashboard-reminders .panel-heading {
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.overdue-count {
+    padding: 6px 10px;
+    border: 1px solid rgba(248, 113, 113, .28);
+    border-radius: 7px;
+    background: rgba(248, 113, 113, .12);
+    color: var(--danger);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* 超时提醒：规整网格卡片，接近正方形，三层信息结构 */
+.overdue-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.overdue-card {
+    display: flex;
+    min-width: 0;
+    min-height: 210px;
+    aspect-ratio: 1 / 1;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel-2);
+    transition: border-color .15s ease, background .15s ease;
+}
+
+.overdue-card:hover {
+    border-color: rgba(248, 113, 113, .45);
+    background: var(--panel-3);
+}
+
+/* 第一层：状态 + 标题 */
+.overdue-card-top {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.overdue-flag {
+    align-self: flex-start;
+    padding: 2px 8px;
+    border: 1px solid rgba(248, 113, 113, .3);
+    border-radius: 999px;
+    background: rgba(248, 113, 113, .12);
+    color: var(--danger);
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: .5px;
+}
+
+.overdue-question-title {
+    display: -webkit-box;
+    margin: 0;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+}
+
+/* 第二层：所属小组 / 知识点 / 提问者 */
+.overdue-card-meta {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.overdue-meta-row {
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.overdue-meta-label {
+    flex: 0 0 auto;
+    color: var(--faint);
+}
+
+.overdue-meta-value {
+    min-width: 0;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 第三层：提问时间 + 详情入口 */
+.overdue-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+}
+
+.overdue-time {
+    color: var(--faint);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.overdue-detail {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border: 1px solid rgba(63, 125, 251, .35);
+    border-radius: 8px;
+    background: rgba(63, 125, 251, .12);
+    color: var(--blue-light);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: background .15s ease, border-color .15s ease;
+}
+
+.overdue-detail:hover {
+    border-color: var(--blue);
+    background: rgba(63, 125, 251, .22);
+}
+
+.overdue-more {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.overdue-empty {
+    min-height: 90px;
+}
+
+@media (max-width: 1100px) {
+    .overdue-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .overdue-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .overdue-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ===== V1.3 第一行：活跃度排名（紧凑信息卡片，高度随内容收缩） ===== */
+.activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* 热度榜：单列横向排名列表，每条占一整行 */
+.hot-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.activity-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--panel-2);
+}
+
+.activity-card-top,
+.activity-card-bottom {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.activity-total {
+    flex-shrink: 0;
+    color: var(--muted);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.activity-total b {
+    margin-right: 3px;
+    color: var(--blue-light);
+    font-size: 16px;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
+
+.activity-bar {
+    display: block;
+    flex: 1;
+    min-width: 36px;
+    height: 4px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--panel-3);
+}
+
+.activity-bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #4f8df5, #38b8c8);
+}
+
+.activity-rank {
+    flex: 0 0 26px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    background: rgba(63, 125, 251, .16);
+    color: var(--blue-light);
+    font-size: 12px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.activity-card:nth-child(-n+3) .activity-rank {
+    background: rgba(240, 176, 76, .18);
+    color: var(--warning);
+}
+
+.activity-name {
+    min-width: 0;
+    flex: 1;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 650;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.activity-metrics {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 12px;
+}
+
+.activity-metric {
+    color: var(--muted);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.activity-metric b {
+    color: var(--text);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ===== V1.3 第一行：问题互动热度（紧凑横向排名列表） ===== */
+.hot-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 11px 14px;
+    background: var(--panel-2);
+}
+
+.hot-item + .hot-item {
+    border-top: 1px solid var(--line);
+}
+
+.hot-rank {
+    flex: 0 0 26px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    background: rgba(63, 125, 251, .16);
+    color: var(--blue-light);
+    font-size: 12px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.hot-item:first-child .hot-rank {
+    background: rgba(240, 176, 76, .18);
+    color: var(--warning);
+}
+
+.hot-main {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.hot-title {
+    display: -webkit-box;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.hot-title:hover {
+    color: var(--blue-light);
+}
+
+.hot-meta {
+    color: var(--faint);
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hot-metrics {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+}
+
+.hot-metric {
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: rgba(63, 125, 251, .12);
+    color: var(--muted);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.hot-metric b {
+    color: var(--blue-light);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 650px) {
+    .hot-item {
+        flex-wrap: wrap;
+    }
+
+    .hot-main {
+        flex-basis: calc(100% - 38px);
+    }
+
+    .hot-metrics {
+        width: 100%;
+        justify-content: flex-start;
+        padding-left: 38px;
+    }
+}
+
+/* ===== V1.3 响应式：分析区两行折行 ===== */
+@media (max-width: 1100px) {
+    .dashboard-analysis-row-primary,
+    .dashboard-analysis-row-secondary {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dashboard-analysis-row-secondary {
+        margin-bottom: 0;
+    }
+}
+
+@media (max-width: 650px) {
+    .activity-card-top,
+    .activity-card-bottom {
+        flex-wrap: wrap;
+    }
+
+    .activity-name {
+        white-space: normal;
+    }
+
+    .activity-bar {
+        flex-basis: 100%;
+    }
+
+    .dashboard-table {
+        min-width: 520px;
+    }
 }

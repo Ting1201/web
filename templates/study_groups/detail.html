@@ -9,7 +9,7 @@
         <p class="list-meta">
             成员 {{ group.members.count }}/{{ group.max_num }} · {{ group.get_status_display }}
             {% if group.category %}· {{ group.category.name }}{% endif %}
-            {% if group.creator %}· 组长 {{ group.creator.profile.display_name|default:group.creator.username }}{% endif %}
+            {% if group.creator %}· 组长 {{ group.creator.username }}{% endif %}
         </p>
     </section>
 
@@ -67,7 +67,7 @@
                 <span class="badge {% if question.status == 'resolved' %}success{% endif %}">{{ question.get_status_display }}</span>
                 <div class="list-main">
                     <div class="list-title">{{ question.title }}</div>
-                    <div class="list-meta">{{ question.author.profile.display_name|default:question.author.username }} · {{ question.created_at|timesince }}前</div>
+                    <div class="list-meta">{{ question.author.username }} · {{ question.created_at|timesince }}前</div>
                 </div>
             </a>
         {% empty %}
@@ -81,8 +81,13 @@
         {% for apply in pending_applies %}
             <div class="list-row">
                 <div class="list-main">
+
                     <div class="list-title">{{ apply.applicant.profile.display_name|default:apply.applicant.username }}</div>
                     <div class="list-meta">{{ apply.message|default:"未填写留言" }} · {{ apply.created_at|timesince }}前申请</div>
+
+                    <div class="list-title">{{ apply.applicant.username }}</div>
+                    <div class="list-meta">{{ apply.message|default:"未填写留言" }}</div>
+
                 </div>
                 <form method="post" action="{% url 'study_groups:review' apply.pk %}">
                     {% csrf_token %}

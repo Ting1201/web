@@ -5,7 +5,7 @@
 {% block content %}
 <div class="page-heading">
     <div>
-        <h1>{{ greeting }}，{{ user.profile.display_name|default:user.username }}</h1>
+        <h1>{{ greeting }}，{{ user.username }}</h1>
         <p>今天有 {{ pending_question_count }} 个新问题等待你的解答</p>
     </div>
     <div class="actions">

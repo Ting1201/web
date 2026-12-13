@@ -14,10 +14,10 @@
 <section class="card">
     {% for member in members %}
         <div class="list-row">
-            <span class="icon-block">{{ member.user.profile.display_name|default:member.user.username|slice:":1" }}</span>
+            <span class="icon-block">{{ member.user.username|slice:":1" }}</span>
             <div class="list-main">
                 <div class="list-title">
-                    {{ member.user.profile.display_name|default:member.user.username }}
+                    {{ member.user.username }}
                     {% if member.role == 'leader' %}<span class="tag">组长</span>{% endif %}
                 </div>
                 <div class="list-meta">加入于 {{ member.joined_at|date:"Y-m-d" }}</div>
