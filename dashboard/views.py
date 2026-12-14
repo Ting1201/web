@@ -97,6 +97,21 @@ def _sanitize_csv_text(value):
     return text
 
 
+def _question_status_label(question):
+    """CSV「问题状态」列的中文文案。
+
+    取值来自 questions.models.Question.Status 这个 TextChoices：
+    PENDING = "pending" / "待解决"，RESOLVED = "resolved" / "已解决"。
+    这里先按常量把数据库里的原始字符串还原成枚举，再取常量自带的 label，
+    因此不硬编码数据库取值，模型改了文案或取值时这里会自动跟随。
+    """
+    try:
+        return Question.Status(question.status).label
+    except ValueError:
+        # 理论上不会出现；若历史数据存在枚举外的取值，退回模型自带的展示方法。
+        return question.get_status_display()
+
+
 def _group_activity_ranking():
     """全部小组模式：按小组统计提问数与回答数，零活动小组不展示。
 
@@ -213,10 +228,12 @@ def teacher_dashboard(request):
         group_filter,
     )
 
-    # CSV 导出与页面统计使用同一筛选条件，避免导出结果和页面不一致。
+    # CSV 导出与页面统计共用同一套小组筛选条件（group_filter），
+    # 但导出范围是当前筛选下的全部问题，页面统计仍只针对待解决问题。
     if request.GET.get("export") == "csv":
         exported_at = timezone.localtime()
-        export_time = exported_at.strftime("%Y-%m-%d %H:%M:%S")
+        # 导出时间与创建时间统一到分钟精度（方案二），秒不再展示。
+        export_time = exported_at.strftime("%Y-%m-%d %H:%M")
         filename_time = exported_at.strftime("%Y%m%d_%H%M%S")
         response = HttpResponse(content_type="text/csv; charset=utf-8")
         response["Content-Disposition"] = (
@@ -226,20 +243,25 @@ def teacher_dashboard(request):
         csv_writer = csv.writer(response)
         csv_writer.writerow([
             "问题标题", "学习小组", "提问人", "知识点",
-            "回答数", "创建时间", "导出时间",
+            "回答数", "问题状态", "创建时间", "导出时间",
         ])
-        export_questions = unresolved.annotate(answer_count=Count("answers")).order_by(
-            "-created_at"
-        )
+        # 导出范围是"当前筛选下的全部问题"：待解决与已解决都要包含，
+        # 因此这里不再以 unresolved（仅 PENDING）为数据源。
+        # 小组筛选仍走同一个 _apply_group_scope，非法参数同样返回空集。
+        export_questions = _apply_group_scope(
+            Question.objects.select_related("group", "author"),
+            group_filter,
+        ).annotate(answer_count=Count("answers")).order_by("-created_at")
         for question in export_questions:
             csv_writer.writerow([
-                # 前四列来自用户输入，需防公式注入；后三列是程序生成的数字与日期。
+                # 前四列来自用户输入，需防公式注入；后四列是程序生成的文案、数字与日期。
                 _sanitize_csv_text(question.title),
                 _sanitize_csv_text(question.group.title),
                 _sanitize_csv_text(question.author.get_username()),
                 _sanitize_csv_text(question.knowledge_point or "未填写"),
                 question.answer_count,
-                timezone.localtime(question.created_at).strftime("%Y-%m-%d %H:%M:%S"),
+                _question_status_label(question),
+                timezone.localtime(question.created_at).strftime("%Y-%m-%d %H:%M"),
                 export_time,
             ])
         return response
