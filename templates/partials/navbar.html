@@ -31,9 +31,6 @@
         {% if pending_reviews %}
             <a class="badge" href="{% url 'study_groups:list' %}?filter=created" title="有新的加入申请待审核">待审核 {{ pending_reviews }}</a>
         {% endif %}
-        <span class="notice" title="通知">🔔</span>
-        <span class="avatar">{{ user.username|slice:":1" }}</span>
-        <span class="user-name">{{ user.username }}</span>
 
         <form method="post" action="{% url 'accounts:logout' %}">
             {% csrf_token %}
