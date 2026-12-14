@@ -177,8 +177,6 @@ def password_reset(request):
         else:
             request.session.pop(PASSWORD_RESET_SESSION_KEY, None)
 
-        # 统一提示语：不区分手机号是否存在。
-        messages.info(request, "如果该手机号已绑定账号，验证码将发送到该手机号。")
         form = PasswordResetForm(initial={"phone": phone})
         return render(request, "accounts/password_reset.html", {"form": form})
 

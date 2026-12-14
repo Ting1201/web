@@ -237,7 +237,6 @@ class PasswordResetTests(TestCase):
         self.assertNotIn(code, content)
         self.assertNotIn("开发模式验证码", content)
         self.assertNotIn("验证码：", content)
-        self.assertContains(response, "如果该手机号已绑定账号")
 
         # 日志同样不能出现验证码
         log_output = "\n".join(logs.output)
@@ -288,8 +287,6 @@ class PasswordResetTests(TestCase):
             {"action": "send_code", "phone": "13700137000"},
         )
         self.assertEqual(known.status_code, unknown.status_code)
-        self.assertContains(known, "如果该手机号已绑定账号")
-        self.assertContains(unknown, "如果该手机号已绑定账号")
         for leaked in ("未绑定", "不存在", "该手机号未"):
             self.assertNotContains(known, leaked)
             self.assertNotContains(unknown, leaked)
