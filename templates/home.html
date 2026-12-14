@@ -77,6 +77,33 @@
 
 <div class="dashboard-grid">
     <section class="panel">
+        <div class="panel-head">
+            <span class="panel-title">待审核的加入申请</span>
+            <a class="muted-link" href="{% url 'study_groups:list' %}?filter=created">管理我的小组</a>
+        </div>
+        {% for apply in pending_applies %}
+            <div class="list-row">
+                <div class="list-main">
+                    <div class="list-title">
+                        {{ apply.applicant.username }}
+                        申请加入「{{ apply.group.title }}」
+                    </div>
+                    <div class="list-meta">{{ apply.message|default:"未填写申请理由" }} · {{ apply.created_at|timesince }}前</div>
+                </div>
+                <form method="post" action="{% url 'study_groups:review' apply.pk %}">
+                    {% csrf_token %}
+                    <button class="button" name="action" value="pass">通过</button>
+                    <button class="button secondary" name="action" value="reject">拒绝</button>
+                </form>
+            </div>
+        {% empty %}
+            <p class="list-meta">暂无待审核申请。</p>
+        {% endfor %}
+    </section>
+</div>
+
+<div class="dashboard-grid">
+    <section class="panel">
         <div class="panel-head"><span class="panel-title">本周学习进度</span><span class="list-meta">统计近 7 天</span></div>
         <div class="stat-value">{{ my_resolved_count }}</div>
         <p class="list-meta">已解决的问题</p>

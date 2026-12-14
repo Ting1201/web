@@ -14,4 +14,6 @@ urlpatterns = [
     # 成员管理
     path("<int:pk>/members/", views.member_list, name="members"),
     path("<int:pk>/quit/", views.group_quit, name="quit"),
+    path("<int:pk>/transfer/", views.transfer_leader, name="transfer"),
+    path("<int:pk>/dissolve/", views.dissolve_group, name="dissolve"),
 ]

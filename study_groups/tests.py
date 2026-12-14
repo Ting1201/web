@@ -105,3 +105,83 @@ class JoinApplyFlowTests(TestCase):
         self.client.post(reverse("study_groups:review", args=[apply_obj.pk]), {"action": "pass"})
         apply_obj.refresh_from_db()
         self.assertEqual(apply_obj.status, "reject")
+
+
+class LeaderManageTests(TestCase):
+    """组长移交 / 解散 / 单人组长退出。"""
+
+    def setUp(self):
+        self.leader = User.objects.create_user(username="leader", password="StrongPass123")
+        self.member = User.objects.create_user(username="member", password="StrongPass123")
+        self.group = StudyGroup.objects.create(
+            title="算法学习组", creator=self.leader, max_num=5,
+        )
+        GroupMember.objects.create(group=self.group, user=self.leader, role="leader")
+        GroupMember.objects.create(group=self.group, user=self.member, role="member")
+
+    def test_leader_with_members_cannot_quit(self):
+        self.client.force_login(self.leader)
+        self.client.post(reverse("study_groups:quit", args=[self.group.pk]))
+        self.assertTrue(
+            GroupMember.objects.filter(group=self.group, user=self.leader).exists()
+        )
+
+    def test_member_can_quit(self):
+        self.client.force_login(self.member)
+        self.client.post(reverse("study_groups:quit", args=[self.group.pk]))
+        self.assertFalse(
+            GroupMember.objects.filter(group=self.group, user=self.member).exists()
+        )
+
+    def test_solo_leader_quit_dissolves_group(self):
+        GroupMember.objects.filter(group=self.group, user=self.member).delete()
+        self.client.force_login(self.leader)
+        self.client.post(reverse("study_groups:quit", args=[self.group.pk]))
+        self.group.refresh_from_db()
+        self.assertEqual(self.group.status, "closed")
+        self.assertEqual(self.group.members.count(), 0)
+
+    def test_transfer_leader(self):
+        target = GroupMember.objects.get(group=self.group, user=self.member)
+        self.client.force_login(self.leader)
+        self.client.post(
+            reverse("study_groups:transfer", args=[self.group.pk]),
+            {"member_id": target.pk},
+        )
+        self.group.refresh_from_db()
+        self.assertEqual(self.group.creator_id, self.member.id)
+        self.assertEqual(
+            GroupMember.objects.get(group=self.group, user=self.member).role, "leader"
+        )
+        self.assertEqual(
+            GroupMember.objects.get(group=self.group, user=self.leader).role, "member"
+        )
+
+    def test_transfer_requires_leader(self):
+        target = GroupMember.objects.get(group=self.group, user=self.leader)
+        self.client.force_login(self.member)
+        self.client.post(
+            reverse("study_groups:transfer", args=[self.group.pk]),
+            {"member_id": target.pk},
+        )
+        self.group.refresh_from_db()
+        self.assertEqual(self.group.creator_id, self.leader.id)
+
+    def test_dissolve_group(self):
+        self.client.force_login(self.leader)
+        self.client.post(reverse("study_groups:dissolve", args=[self.group.pk]))
+        self.group.refresh_from_db()
+        self.assertEqual(self.group.status, "closed")
+        self.assertEqual(self.group.members.count(), 0)
+
+    def test_dissolve_requires_leader(self):
+        self.client.force_login(self.member)
+        self.client.post(reverse("study_groups:dissolve", args=[self.group.pk]))
+        self.group.refresh_from_db()
+        self.assertEqual(self.group.status, "recruiting")
+
+    def test_pending_review_badge_for_leader(self):
+        GroupApply.objects.create(group=self.group, applicant=self.member, status="pending")
+        self.client.force_login(self.leader)
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.context["pending_reviews"], 1)

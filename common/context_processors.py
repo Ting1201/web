@@ -18,3 +18,15 @@ def greeting(request):
     else:
         text = "夜深了"
     return {"greeting": text}
+
+
+def pending_reviews(request):
+    """组长待办：等自己审核的入组申请数量，用于导航栏红点提醒。"""
+    user = getattr(request, "user", None)
+    if user is None or not user.is_authenticated:
+        return {"pending_reviews": 0}
+
+    from study_groups.models import GroupApply
+
+    count = GroupApply.objects.filter(group__creator=user, status="pending").count()
+    return {"pending_reviews": count}

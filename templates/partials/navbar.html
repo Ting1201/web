@@ -19,6 +19,7 @@
     </form>
 
     <div class="topbar-right">
+
         <button type="button" class="theme-toggle" data-theme-toggle
                 aria-label="切换到日间模式" aria-pressed="false" title="切换到日间模式">
             <i class="fa-solid fa-sun theme-icon-sun" aria-hidden="true"></i>
@@ -26,6 +27,14 @@
         </button>
         <span class="avatar">{{user.username|slice:":1" }}</span>
         <span class="user-name">{{user.username }}</span>
+
+        {% if pending_reviews %}
+            <a class="badge" href="{% url 'study_groups:list' %}?filter=created" title="有新的加入申请待审核">待审核 {{ pending_reviews }}</a>
+        {% endif %}
+        <span class="notice" title="通知">🔔</span>
+        <span class="avatar">{{ user.username|slice:":1" }}</span>
+        <span class="user-name">{{ user.username }}</span>
+
         <form method="post" action="{% url 'accounts:logout' %}">
             {% csrf_token %}
             <button class="text-button" type="submit">退出</button>

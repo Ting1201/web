@@ -13,29 +13,50 @@
         </p>
     </section>
 
-    <div class="actions">
-        <a class="button" href="{% url 'questions:create' %}?group={{ group.pk }}">发布问题</a>
-
+    <div class="detail-actions">
         {% if is_member %}
-            <a class="button secondary" href="{% url 'study_groups:members' group.pk %}">成员列表</a>
-            <form method="post" action="{% url 'study_groups:quit' group.pk %}">
-                {% csrf_token %}
-                <button type="submit">退出小组</button>
-            </form>
+            <div class="actions-row">
+                <a class="button" href="{% url 'study_groups:members' group.pk %}">成员列表</a>
+                <form method="post" action="{% url 'study_groups:quit' group.pk %}">
+                    {% csrf_token %}
+                    {% if is_leader and single_member %}
+                        <button type="submit">退出并解散小组</button>
+                    {% elif is_leader %}
+                        <button type="button" data-open="leaderManageDialog">退出小组（需先移交）</button>
+                    {% else %}
+                        <button type="submit">退出小组</button>
+                    {% endif %}
+                </form>
+                <a class="button" href="{% url 'questions:create' %}?group={{ group.pk }}">发布问题</a>
+            </div>
         {% elif has_apply %}
-            <button type="button" disabled>申请审核中，请等待组长处理</button>
+            <div class="actions-row">
+                <button type="button" disabled>申请审核中，请等待组长处理</button>
+                <a class="button" href="{% url 'questions:create' %}?group={{ group.pk }}">发布问题</a>
+            </div>
         {% elif group.status == 'recruiting' and group.members.count < group.max_num %}
-            <form method="post" action="{% url 'study_groups:join' group.pk %}">
+            <form class="join-form" method="post" action="{% url 'study_groups:join' group.pk %}">
                 {% csrf_token %}
-                <div class="field">
-                    <textarea name="message" rows="2" placeholder="填写申请理由，例如：我在学 Django，想一起做项目" required></textarea>
+                <div class="join-form-head">
+                    <div class="list-title">申请加入</div>
+                    <div class="list-meta">说明一下你的学习情况，组长审核通过后即可加入小组。</div>
                 </div>
-                <button type="submit">申请加入</button>
+                <textarea name="message" rows="2" placeholder="填写申请理由，例如：我在学 Django，想一起做项目" required></textarea>
+                <button class="button" type="submit">提交申请</button>
             </form>
+            <div class="actions-row">
+                <a class="button" href="{% url 'questions:create' %}?group={{ group.pk }}">发布问题</a>
+            </div>
         {% elif group.status == 'full' %}
-            <button type="button" disabled>人数已满，停止招募</button>
+            <div class="actions-row">
+                <button type="button" disabled>人数已满，停止招募</button>
+                <a class="button" href="{% url 'questions:create' %}?group={{ group.pk }}">发布问题</a>
+            </div>
         {% else %}
-            <button type="button" disabled>该小组已解散</button>
+            <div class="actions-row">
+                <button type="button" disabled>该小组已解散</button>
+                <a class="button" href="{% url 'questions:create' %}?group={{ group.pk }}">发布问题</a>
+            </div>
         {% endif %}
     </div>
 
@@ -54,15 +75,19 @@
         {% endfor %}
     </section>
 
-    {% if group.creator == request.user %}
+    {% if is_leader %}
     <section class="card">
-        <h3>待审核申请</h3>
-        {% for apply in group.applies.all %}
-            {% if apply.status == 'pending' %}
+        <h3>待审核申请 {% if pending_applies %}<span class="badge">{{ pending_applies|length }}</span>{% endif %}</h3>
+        {% for apply in pending_applies %}
             <div class="list-row">
                 <div class="list-main">
+
+                    <div class="list-title">{{ apply.applicant.username }}</div>
+                    <div class="list-meta">{{ apply.message|default:"未填写留言" }} · {{ apply.created_at|timesince }}前申请</div>
+
                     <div class="list-title">{{ apply.applicant.username }}</div>
                     <div class="list-meta">{{ apply.message|default:"未填写留言" }}</div>
+
                 </div>
                 <form method="post" action="{% url 'study_groups:review' apply.pk %}">
                     {% csrf_token %}
@@ -71,10 +96,78 @@
                     <button class="button secondary" name="action" value="reject">拒绝</button>
                 </form>
             </div>
-            {% endif %}
         {% empty %}
-            <p class="list-meta">暂无申请。</p>
+            <p class="list-meta">暂无待审核申请。</p>
         {% endfor %}
     </section>
+
+    {% if group.status != 'closed' %}
+    <dialog id="leaderManageDialog" class="manage-dialog">
+        <div class="manage-dialog-head">
+            <h3>组长管理</h3>
+            <button type="button" class="text-button" data-close="leaderManageDialog">✕ 关闭</button>
+        </div>
+        <p class="list-meta">要退出小组，请先把组长移交给其他成员，或者直接解散小组。</p>
+
+        <div class="manage-row">
+            <div class="list-main">
+                <div class="list-title">移交组长</div>
+                <div class="list-meta">
+                    {% if other_members %}
+                        选择一名组员接任组长，你会变成普通成员。
+                    {% else %}
+                        组内还没有其他成员，无法移交。
+                    {% endif %}
+                </div>
+            </div>
+            {% if other_members %}
+            <form method="post" action="{% url 'study_groups:transfer' group.pk %}">
+                {% csrf_token %}
+                <select name="member_id" required>
+                    {% for m in other_members %}
+                        <option value="{{ m.pk }}">{{ m.user.username }}</option>
+                    {% endfor %}
+                </select>
+                <button class="button" type="submit">确认移交</button>
+            </form>
+            {% endif %}
+        </div>
+
+        <div class="manage-row">
+            <div class="list-main">
+                <div class="list-title">解散小组</div>
+                <div class="list-meta">解散后小组不再招募，成员全部移除，且无法恢复。</div>
+            </div>
+            <form method="post" action="{% url 'study_groups:dissolve' group.pk %}"
+                  onsubmit="return confirm('确定解散该小组？解散后无法恢复。');">
+                {% csrf_token %}
+                <button class="button danger" type="submit">解散小组</button>
+            </form>
+        </div>
+    </dialog>
     {% endif %}
+    {% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // 点「退出小组」打开组长管理弹窗；关闭按钮、点遮罩、按 Esc 都能关
+    document.querySelectorAll("[data-open]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            var dlg = document.getElementById(btn.dataset.open);
+            if (dlg) { dlg.showModal(); }
+        });
+    });
+    document.querySelectorAll("[data-close]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            var dlg = document.getElementById(btn.dataset.close);
+            if (dlg) { dlg.close(); }
+        });
+    });
+    document.querySelectorAll("dialog.manage-dialog").forEach(function (dlg) {
+        dlg.addEventListener("click", function (e) {
+            if (e.target === dlg) { dlg.close(); }
+        });
+    });
+</script>
 {% endblock %}

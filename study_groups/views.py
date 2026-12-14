@@ -1,7 +1,10 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.db import transaction
 from django.db.models import Q, Count
+from django.http import HttpResponseRedirect
+from django.urls import reverse
 
 from .models import StudyGroup, GroupApply, GroupMember
 from .forms import GroupForm, ApplyMessageForm
@@ -56,12 +59,18 @@ def group_detail(request, pk):
     has_apply = GroupApply.objects.filter(
         group=group, applicant=request.user, status="pending"
     ).exists()
+    members = group.members.select_related("user")
+    is_leader = group.creator_id == request.user.id
     return render(request, "study_groups/detail.html", {
         "group": group,
-        "members": group.members.select_related("user"),
+        "members": members,
+        "other_members": members.exclude(user=request.user),
         "questions": group.questions.all()[:10],
         "is_member": is_member,
+        "is_leader": is_leader,
         "has_apply": has_apply,
+        "pending_applies": group.applies.filter(status="pending").select_related("applicant") if is_leader else [],
+        "single_member": members.count() == 1,
     })
 
 @login_required
@@ -190,10 +199,83 @@ def member_list(request, pk):
 def group_quit(request, pk):
     group = get_object_or_404(StudyGroup, pk=pk)
     mem = get_object_or_404(GroupMember, group=group, user=request.user)
-    # 组长不能直接退出（业务规则，防止小组无负责人）
+    other_members = group.members.exclude(user=request.user)
+
+    # 组长：还有别人时必须先移交，只剩自己一人时直接解散
     if mem.role == "leader":
-        messages.error(request, "组长不能直接退出，请先移交或解散小组")
-        return redirect("study_groups:members", pk=pk)
+        if other_members.exists():
+            messages.error(request, "组长不能直接退出，请在下方「组长管理」中移交组长或解散小组")
+            # 带上锚点，跳转到详情页的组长管理区块
+            return HttpResponseRedirect(
+                reverse("study_groups:detail", kwargs={"pk": pk}) + "#leader-manage"
+            )
+        _dissolve_group(group)
+        messages.success(request, "小组只剩你一人，已自动解散")
+        return redirect("study_groups:list")
+
     mem.delete()
     messages.success(request, "已退出小组")
+    return redirect("study_groups:list")
+
+
+def _dissolve_group(group):
+    """解散小组：状态置为已解散，关闭待审核申请，清空成员。"""
+    group.status = "closed"
+    group.save(update_fields=["status"])
+    group.applies.filter(status="pending").update(status="close")
+    group.members.all().delete()
+
+
+@login_required
+def transfer_leader(request, pk):
+    """组长把组长身份移交给组内其他成员。"""
+    group = get_object_or_404(StudyGroup, pk=pk)
+    if request.method != "POST":
+        return redirect("study_groups:detail", pk=pk)
+
+    if group.creator != request.user:
+        messages.error(request, "只有组长可以移交组长")
+        return redirect("study_groups:detail", pk=pk)
+
+    if group.status == "closed":
+        messages.error(request, "小组已解散，无法移交")
+        return redirect("study_groups:detail", pk=pk)
+
+    member_id = request.POST.get("member_id")
+    target = GroupMember.objects.filter(
+        group=group, pk=member_id
+    ).exclude(user=request.user).select_related("user").first()
+    if target is None:
+        messages.error(request, "请选择组内其他成员作为新组长")
+        return redirect("study_groups:detail", pk=pk)
+
+    with transaction.atomic():
+        GroupMember.objects.filter(group=group, user=request.user).update(role="member")
+        target.role = "leader"
+        target.save(update_fields=["role"])
+        # StudyGroup.creator 就是「当前组长」，必须同步，否则审核权限会错位
+        group.creator = target.user
+        group.save(update_fields=["creator"])
+
+    messages.success(request, f"已把组长移交给 {target.user.username}")
+    return redirect("study_groups:detail", pk=pk)
+
+
+@login_required
+def dissolve_group(request, pk):
+    """组长解散小组。"""
+    group = get_object_or_404(StudyGroup, pk=pk)
+    if request.method != "POST":
+        return redirect("study_groups:detail", pk=pk)
+
+    if group.creator != request.user:
+        messages.error(request, "只有组长可以解散小组")
+        return redirect("study_groups:detail", pk=pk)
+
+    if group.status == "closed":
+        messages.error(request, "该小组已经解散")
+        return redirect("study_groups:detail", pk=pk)
+
+    _dissolve_group(group)
+    messages.success(request, "小组已解散")
     return redirect("study_groups:list")
