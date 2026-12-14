@@ -25,9 +25,13 @@
         })();
     </script>
     <title>{% block title %}学习社群与协作互助系统{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261213">
+
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <!-- 引入 FontAwesome 图标库，用于点赞爱心、主题切换等图标显示 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
     {% block extra_css %}{% endblock %}
 </head>
 <body class="{% block body_class %}app-page{% endblock %}">

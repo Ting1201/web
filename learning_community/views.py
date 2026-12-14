@@ -5,7 +5,7 @@ from django.shortcuts import render
 
 from answers.models import Answer
 from questions.models import Question
-from study_groups.models import StudyGroup
+from study_groups.models import GroupApply, StudyGroup
 
 @login_required
 def home(request):
@@ -26,9 +26,15 @@ def home(request):
         answer_count=Count("answers", distinct=True)
     ).order_by("-updated_at")[:3]
 
+    pending_applies = GroupApply.objects.filter(
+        group__creator=user, status="pending"
+    ).select_related("group", "applicant").order_by("-created_at")[:5]
+
     context = {
         "my_groups": my_groups,
         "recent_questions": recent_questions,
+        "pending_applies": pending_applies,
+        "pending_apply_count": GroupApply.objects.filter(group__creator=user, status="pending").count(),
         "group_count": my_groups.count(),
         "my_question_count": Question.objects.filter(author=user).count(),
         "my_resolved_count": Question.objects.filter(author=user, status=Question.Status.RESOLVED).count(),
