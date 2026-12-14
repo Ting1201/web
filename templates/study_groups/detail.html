@@ -82,7 +82,7 @@
             <div class="list-row">
                 <div class="list-main">
 
-                    <div class="list-title">{{ apply.applicant.profile.display_name|default:apply.applicant.username }}</div>
+                    <div class="list-title">{{ apply.applicant.username }}</div>
                     <div class="list-meta">{{ apply.message|default:"未填写留言" }} · {{ apply.created_at|timesince }}前申请</div>
 
                     <div class="list-title">{{ apply.applicant.username }}</div>
@@ -125,7 +125,7 @@
                 {% csrf_token %}
                 <select name="member_id" required>
                     {% for m in other_members %}
-                        <option value="{{ m.pk }}">{{ m.user.profile.display_name|default:m.user.username }}</option>
+                        <option value="{{ m.pk }}">{{ m.user.username }}</option>
                     {% endfor %}
                 </select>
                 <button class="button" type="submit">确认移交</button>

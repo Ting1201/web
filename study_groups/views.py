@@ -257,7 +257,7 @@ def transfer_leader(request, pk):
         group.creator = target.user
         group.save(update_fields=["creator"])
 
-    messages.success(request, f"已把组长移交给 {target.user.profile.display_name or target.user.username}")
+    messages.success(request, f"已把组长移交给 {target.user.username}")
     return redirect("study_groups:detail", pk=pk)
 
 

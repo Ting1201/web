@@ -85,7 +85,7 @@
             <div class="list-row">
                 <div class="list-main">
                     <div class="list-title">
-                        {{ apply.applicant.profile.display_name|default:apply.applicant.username }}
+                        {{ apply.applicant.username }}
                         申请加入「{{ apply.group.title }}」
                     </div>
                     <div class="list-meta">{{ apply.message|default:"未填写申请理由" }} · {{ apply.created_at|timesince }}前</div>
